@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gramática B2: Relativos, Por/Para y Verbos con Preposición</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* ТЕМНАЯ ТЕМА ПО УМОЛЧАНИЮ (Notion Dark #191919) */
+        :root,
+        :root[data-theme="dark"] {
+            --bg-main: #191919;
+            --bg-header: #202020;
+            --bg-card: #222222;
+            --bg-card-hover: #262626;
+            --bg-intro: #202020;
+            --border-subtle: #323232;
+            --border-card: #2f2f2f;
+            --text-main: #e8e8e6;
+            --text-muted: #9b9b97;
+            --accent: #d4a853;
+            --accent-soft: rgba(212, 168, 83, 0.14);
+            --accent-border: #634f27;
+            --field-bg: #161616;
+            --field-border: #454542;
+            --note-bg: rgba(255, 255, 255, 0.04);
+            --sticky-bg: rgba(25, 25, 25, 0.92);
+            --success: #4ade80;
+            --success-bg: rgba(74, 222, 128, 0.13);
+            --warning: #fbbf24;
+            --error: #f87171;
+            --error-bg: rgba(248, 113, 113, 0.14);
+            --btn-primary-text: #191919;
+            --font-notion: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        /* СВЕТЛАЯ ТЕМА ПО КНОПКЕ (Notion Light) */
+        :root[data-theme="light"] {
+            --bg-main: #ffffff;
+            --bg-header: #f7f6f3;
+            --bg-card: #fbfaf8;
+            --bg-card-hover: #f4f2ed;
+            --bg-intro: #f7f6f3;
+            --border-subtle: #e4e2dc;
+            --border-card: #e5e3dd;
+            --text-main: #2f2e2a;
+            --text-muted: #787774;
+            --accent: #9a6700;
+            --accent-soft: rgba(154, 103, 0, 0.1);
+            --accent-border: #dfc99b;
+            --field-bg: #ffffff;
+            --field-border: #c9c5bc;
+            --note-bg: #f4efe3;
+            --sticky-bg: rgba(255, 255, 255, 0.94);
+            --success: #15803d;
+            --success-bg: rgba(21, 128, 61, 0.11);
+            --warning: #b45309;
+            --error: #dc2626;
+            --error-bg: rgba(220, 38, 38, 0.1);
+            --btn-primary-text: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-notion);
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+            transition: background-color 0.22s, color 0.22s;
+        }
+
+        /* ШИРОКИЙ КОНТЕЙНЕР ПОД FULL WIDTH В NOTION */
+        .wide-container {
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 16px 20px;
+            box-sizing: border-box;
+        }
+
+        /* КОМПАКТНАЯ ВЕРХНЯЯ ШАПКА В ОДНУ СТРОКУ */
+        .top-header {
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            background-color: var(--sticky-bg);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 10px 14px;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .tabs-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            background-color: var(--bg-card);
+            color: var(--text-muted);
+            border: 1.5px solid var(--border-subtle);
+            border-radius: 8px;
+            padding: 7px 14px;
+            font-family: inherit;
+            font-size: 0.88em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.18s;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .tab-btn:hover {
+            color: var(--text-main);
+            border-color: var(--accent-border);
+        }
+
+        .tab-btn.active {
+            background-color: var(--accent-soft);
+            color: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        /* Панель быстрого ввода испанских символов */
+        .char-toolbar {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 7px;
+            padding: 3px 7px;
+        }
+
+        .char-toolbar.hidden {
+            display: none;
+        }
+
+        .char-label {
+            font-size: 0.75em;
+            color: var(--text-muted);
+            font-weight: 600;
+            margin-right: 2px;
+        }
+
+        .char-btn {
+            background-color: var(--accent-soft);
+            color: var(--accent);
+            border: 1px solid var(--accent-border);
+            border-radius: 5px;
+            padding: 2px 7px;
+            font-family: inherit;
+            font-size: 0.88em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+
+        .char-btn:hover {
+            background-color: var(--accent);
+            color: var(--btn-primary-text);
+        }
+
+        .progress-badge {
+            background-color: var(--field-bg);
+            color: var(--accent);
+            border: 1px solid var(--border-subtle);
+            border-radius: 99px;
+            padding: 5px 12px;
+            font-size: 0.83em;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .top-ctrl-btn {
+            background-color: var(--bg-card);
+            color: var(--text-main);
+            border: 1px solid var(--border-subtle);
+            border-radius: 7px;
+            padding: 6px 11px;
+            font-family: inherit;
+            font-size: 0.83em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.18s;
+            white-space: nowrap;
+        }
+
+        .top-ctrl-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* ЗАГОЛОВОК И ИНСТРУКЦИЯ ВКЛАДКИ */
+        .section-banner {
+            background-color: var(--bg-intro);
+            border: 1px solid var(--border-subtle);
+            border-left: 4px solid var(--accent);
+            border-radius: 9px;
+            padding: 11px 16px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .section-title {
+            font-weight: 800;
+            font-size: 0.98em;
+            color: var(--accent);
+            margin-right: 10px;
+        }
+
+        .section-desc {
+            font-size: 0.9em;
+            color: var(--text-muted);
+            flex: 1;
+            min-width: 280px;
+        }
+
+        /* СЕТКА КАРТОЧЕК: 1 КОЛОНКА МОБИЛЬНЫЕ, 2 КОЛОНКИ НА MIN-WIDTH: 900PX */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+
+        @media (min-width: 900px) {
+            .cards-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 16px;
+            }
+        }
+
+        /* КАРТОЧКА ВОПРОСА */
+        .q-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-card);
+            border-radius: 10px;
+            padding: 14px 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 10px;
+            transition: background-color 0.2s, border-color 0.2s;
+        }
+
+        .q-card:hover {
+            background-color: var(--bg-card-hover);
+        }
+
+        .q-card.card-correct {
+            border-color: rgba(74, 222, 128, 0.45);
+        }
+
+        .q-card.card-wrong {
+            border-color: rgba(248, 113, 113, 0.45);
+        }
+
+        .q-sentence {
+            font-size: 0.95em;
+            line-height: 2.15;
+            color: var(--text-main);
+        }
+
+        .q-num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 24px;
+            height: 24px;
+            padding: 0 6px;
+            border-radius: 6px;
+            background-color: var(--accent-soft);
+            color: var(--accent);
+            font-weight: 800;
+            font-size: 0.82em;
+            margin-right: 6px;
+        }
+
+        .context-pill {
+            display: inline-block;
+            background-color: var(--accent-soft);
+            color: var(--accent);
+            border: 1px solid var(--accent-border);
+            border-radius: 5px;
+            padding: 0px 7px;
+            font-size: 0.8em;
+            font-weight: 700;
+            margin-right: 5px;
+            line-height: 1.5;
+        }
+
+        .verb-clue {
+            color: var(--accent);
+            font-weight: 700;
+            font-size: 0.88em;
+            margin: 0 2px;
+        }
+
+        /* ИНПУТ И СЕЛЕКТЫ */
+        input.verb-input {
+            background-color: var(--field-bg);
+            color: var(--text-main);
+            border: 1.5px solid var(--field-border);
+            border-radius: 6px;
+            padding: 4px 9px;
+            font-family: inherit;
+            font-size: 0.93em;
+            font-weight: 600;
+            width: 142px;
+            text-align: center;
+            outline: none;
+            margin: 0 3px;
+            transition: border-color 0.2s, background-color 0.2s, color 0.2s;
+        }
+
+        input.verb-input:focus {
+            border-color: var(--accent);
+        }
+
+        select.prep-select {
+            appearance: none;
+            -webkit-appearance: none;
+            background-color: var(--field-bg);
+            color: var(--text-main);
+            border: 1.5px solid var(--field-border);
+            border-radius: 6px;
+            padding: 4px 25px 4px 9px;
+            font-family: inherit;
+            font-size: 0.93em;
+            font-weight: 600;
+            cursor: pointer;
+            outline: none;
+            margin: 0 3px;
+            transition: border-color 0.2s, background-color 0.2s, color 0.2s;
+            background-image: linear-gradient(45deg, transparent 50%, var(--accent) 50%),
+                              linear-gradient(135deg, var(--accent) 50%, transparent 50%);
+            background-position: calc(100% - 12px) 52%, calc(100% - 7px) 52%;
+            background-size: 5px 5px, 5px 5px;
+            background-repeat: no-repeat;
+        }
+
+        select.prep-select:focus {
+            border-color: var(--accent);
+        }
+
+        .field-correct {
+            border-color: var(--success) !important;
+            background-color: var(--success-bg) !important;
+            color: var(--success) !important;
+        }
+
+        .field-wrong {
+            border-color: var(--error) !important;
+            background-color: var(--error-bg) !important;
+            color: var(--error) !important;
+            animation: shake 0.28s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-3px); }
+            75% { transform: translateX(3px); }
+        }
+
+        /* НИЖНЯЯ СТРОКА ВНУТРИ КАРТОЧКИ + ПОДСКАЗКА */
+        .card-bottom {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding-top: 6px;
+            border-top: 1px solid var(--border-subtle);
+        }
+
+        .card-status {
+            font-size: 0.82em;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        .card-status.ok { color: var(--success); }
+        .card-status.err { color: var(--error); }
+
+        .btn-card-check {
+            background-color: var(--bg-header);
+            color: var(--accent);
+            border: 1px solid var(--accent-border);
+            border-radius: 6px;
+            padding: 4px 12px;
+            font-family: inherit;
+            font-size: 0.82em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.18s;
+            flex-shrink: 0;
+        }
+
+        .btn-card-check:hover {
+            background-color: var(--accent);
+            color: var(--btn-primary-text);
+        }
+
+        .explanation-box {
+            display: none;
+            margin-top: 4px;
+            padding: 8px 12px;
+            border-radius: 6px;
+            background-color: var(--note-bg);
+            border-left: 3px solid var(--accent);
+            font-size: 0.84em;
+            line-height: 1.5;
+            color: var(--text-main);
+        }
+
+        .explanation-box.show {
+            display: block;
+            animation: fadeIn 0.2s ease;
+        }
+
+        .explanation-box strong {
+            color: var(--accent);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-2px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* НИЖНЯЯ ПАНЕЛЬ ВКЛАДКИ (COMPROBAR TODO) */
+        .tab-footer {
+            margin-top: 18px;
+            background-color: var(--bg-header);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .footer-btns {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-check-all {
+            background-color: var(--accent);
+            color: var(--btn-primary-text);
+            border: none;
+            border-radius: 7px;
+            padding: 9px 18px;
+            font-family: inherit;
+            font-size: 0.9em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: opacity 0.2s, transform 0.15s;
+        }
+
+        .btn-check-all:hover {
+            opacity: 0.92;
+            transform: translateY(-1px);
+        }
+
+        .score-pill {
+            font-size: 0.92em;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        @media (max-width: 640px) {
+            .wide-container {
+                padding: 10px 12px;
+            }
+            input.verb-input {
+                width: 128px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="wide-container">
+    <!-- ВЕРХНЯЯ КОМПАКТНАЯ ШАПКА В ОДНУ СТРОКУ -->
+    <header class="top-header">
+        <div class="tabs-group">
+            <button type="button" class="tab-btn active" id="tab-btn-1" onclick="switchTab(1)">
+                🧩 Ejercicio 1 · Relativos
+            </button>
+            <button type="button" class="tab-btn" id="tab-btn-2" onclick="switchTab(2)">
+                🎯 Ejercicio 2 · Por vs. Para
+            </button>
+        </div>
+
+        <div class="header-actions">
+            <!-- Быстрые испанские буквы для Ejercicio 1 -->
+            <div class="char-toolbar" id="char-toolbar" title="Haz clic para insertar en el campo de texto activo">
+                <span class="char-label">Tildes:</span>
+                <button type="button" class="char-btn" onmousedown="insertSpanishChar(event, 'á')">á</button>
+                <button type="button" class="char-btn" onmousedown="insertSpanishChar(event, 'é')">é</button>
+                <button type="button" class="char-btn" onmousedown="insertSpanishChar(event, 'í')">í</button>
+                <button type="button" class="char-btn" onmousedown="insertSpanishChar(event, 'ó')">ó</button>
+                <button type="button" class="char-btn" onmousedown="insertSpanishChar(event, 'ú')">ú</button>
+                <button type="button" class="char-btn" onmousedown="insertSpanishChar(event, 'ñ')">ñ</button>
+            </div>
+
+            <span class="progress-badge" id="progress-badge">Completados: 0 / 12</span>
+
+            <button type="button" class="top-ctrl-btn" onclick="resetActiveTab()" title="Reiniciar el ejercicio actual">
+                ↺ Reiniciar
+            </button>
+            <button type="button" class="top-ctrl-btn" onclick="toggleTheme()" title="Cambiar modo oscuro / claro">
+                🌓 Tema
+            </button>
+        </div>
+    </header>
+
+    <!-- БАННЕР С ЗАГОЛОВКОМ И ИНСТРУКЦИЕЙ АКТИВНОЙ ВКЛАДКИ -->
+    <div class="section-banner">
+        <span class="section-title" id="section-title"></span>
+        <span class="section-desc" id="section-desc"></span>
+    </div>
+
+    <!-- СЕТКА КАРТОЧЕК (2 КОЛОНКИ НА ШИРОКИХ ЭКРАНАХ) -->
+    <main class="cards-grid" id="cards-grid"></main>
+
+    <!-- НИЖНЯЯ ПАНЕЛЬ ВКЛАДКИ -->
+    <footer class="tab-footer">
+        <div class="footer-btns">
+            <button type="button" class="btn-check-all" onclick="checkAllInTab()">
+                ✓ Comprobar todo
+            </button>
+            <button type="button" class="top-ctrl-btn" onclick="toggleAllExplanations()">
+                💡 Mostrar / Ocultar explicaciones
+            </button>
+        </div>
+        <div class="score-pill" id="tab-score">Tarjetas perfectas: 0 / 12</div>
+    </footer>
+</div>
+
+<script>
+    const THEME_KEY = "b2_relativos_por_para_theme";
+
+    // ДАННЫЕ УПРАЖНЕНИЯ 1 (12 карточек: input + select)
+    const ex1Data = {
+        title: "1. Relativos (Indicativo, Subjuntivo o Infinitivo) + Preposiciones",
+        desc: "Elige la preposición adecuada y escribe el verbo entre paréntesis en la forma correcta (Presente o Imperfecto de Indicativo, Presente o Imperfecto de Subjuntivo, o Infinitivo). Fíjate en si el antecedente es concreto o desconocido y en la correlación temporal.",
+        cards: [
+            {
+                num: 1,
+                parts: [
+                    "En el trabajo nuevo busco a alguien en quien ",
+                    { type: "input", clue: "[PODER]", ans: "poder/pueda" },
+                    " confiar y que no tenga dificultad ",
+                    { type: "select", options: ["para", "de", "a"], ans: "para" },
+                    " trabajar bajo presión."
+                ],
+                keyLabel: "poder (o pueda) · para",
+                exp: "Tras «alguien + preposición + quien/que» es muy habitual usar infinitivo (<em>en quien poder confiar</em>); <em>tener dificultad para algo</em>."
+            },
+            {
+                num: 2,
+                parts: [
+                    "Cuando me mudé de país, necesitaba encontrar un grupo ",
+                    { type: "select", options: ["con", "a", "de"], ans: "con" },
+                    " el que me ",
+                    { type: "input", clue: "[IDENTIFICAR, yo]", ans: "identificara/identificase" },
+                    " de verdad."
+                ],
+                keyLabel: "con · identificara / identificase",
+                exp: "<em>Identificarse con algo/alguien</em>. Verbo principal en pasado (<em>necesitaba</em>) + antecedente no específico &rarr; Imperfecto de Subjuntivo."
+            },
+            {
+                num: 3,
+                parts: [
+                    "Tengo un compañero de piso que ",
+                    { type: "input", clue: "[ESTAR]", ans: "está" },
+                    " todo el día pendiente ",
+                    { type: "select", options: ["de", "a", "en"], ans: "de" },
+                    " las redes sociales; ¡es un caso real!"
+                ],
+                keyLabel: "está · de",
+                exp: "Hablamos de una persona concreta que ya conocemos &rarr; Presente de Indicativo (<em>está</em>); <em>estar pendiente de algo</em>."
+            },
+            {
+                num: 4,
+                badge: "Posibilidad real",
+                parts: [
+                    "Me gustaría conocer a alguien que ",
+                    { type: "input", clue: "[DISFRUTAR]", ans: "disfrute" },
+                    " tanto ",
+                    { type: "select", options: ["de", "con", "por"], ans: "de" },
+                    " la tranquilidad del campo como yo."
+                ],
+                keyLabel: "disfrute · de",
+                exp: "Condicional (<em>Me gustaría</em>) cuando vemos posible que se cumpla &rarr; Presente de Subjuntivo (<em>disfrute</em>); <em>disfrutar de algo</em>."
+            },
+            {
+                num: 5,
+                badge: "Muy poco probable",
+                parts: [
+                    "A estas alturas, me encantaría encontrar un socio que nunca le ",
+                    { type: "input", clue: "[DAR]", ans: "diera/diese" },
+                    " mil vueltas ",
+                    { type: "select", options: ["a", "de", "en"], ans: "a" },
+                    " cada decisión mínima, pero dudo que exista."
+                ],
+                keyLabel: "diera / diese · a",
+                exp: "Condicional (<em>Me encantaría</em>) cuando vemos difícil o poco probable que suceda &rarr; Imperfecto de Subjuntivo (<em>diera/diese</em>); <em>darle vueltas a algo</em>."
+            },
+            {
+                num: 6,
+                parts: [
+                    "Ayer hablé con el chico que se ",
+                    { type: "input", clue: "[DEDICAR]", ans: "dedica" },
+                    " ",
+                    { type: "select", options: ["a", "en", "por"], ans: "a" },
+                    " diseñar videojuegos indie en nuestro edificio."
+                ],
+                keyLabel: "dedica · a",
+                exp: "Persona específica e identificada (<em>el chico</em>) &rarr; Indicativo (<em>dedica</em>); <em>dedicarse a algo</em>."
+            },
+            {
+                num: 7,
+                parts: [
+                    "Quiero contratar a una persona sin miedo a los retos que se ",
+                    { type: "input", clue: "[ADAPTAR]", ans: "adapte" },
+                    " rápido ",
+                    { type: "select", options: ["a", "con", "en"], ans: "a" },
+                    " los cambios de última hora."
+                ],
+                keyLabel: "adapte · a",
+                exp: "Persona no específica que aún buscamos en el presente (<em>Quiero contratar</em>) &rarr; Presente de Subjuntivo (<em>adapte</em>); <em>adaptarse a algo</em>."
+            },
+            {
+                num: 8,
+                parts: [
+                    "En aquella época intenté salir con alguien que no se ",
+                    { type: "input", clue: "[OLVIDAR]", ans: "olvidara/olvidase" },
+                    " siempre ",
+                    { type: "select", options: ["de", "a", "con"], ans: "de" },
+                    " nuestros aniversarios, pero no tuve suerte."
+                ],
+                keyLabel: "olvidara / olvidase · de",
+                exp: "Verbo principal en pasado (<em>intenté</em>) + búsqueda no específica &rarr; Imperfecto de Subjuntivo (<em>olvidara/olvidase</em>); <em>olvidarse de algo</em>."
+            },
+            {
+                num: 9,
+                parts: [
+                    "Necesito amigos con los que ",
+                    { type: "input", clue: "[SALIR]", ans: "salir/poder salir/salga" },
+                    " el fin de semana y que tengan ganas ",
+                    { type: "select", options: ["de", "a", "para"], ans: "de" },
+                    " hacer planes improvisados."
+                ],
+                keyLabel: "salir (o poder salir / salga) · de",
+                exp: "Estructura «necesitar (a) alguien + preposición + relativo + infinitivo» (<em>con los que salir</em>); <em>tener ganas de algo</em>."
+            },
+            {
+                num: 10,
+                parts: [
+                    "No soporto a la gente que le ",
+                    { type: "input", clue: "[TENER]", ans: "tiene/tenga" },
+                    " envidia ",
+                    { type: "select", options: ["a", "de", "con"], ans: "a" },
+                    " cualquiera que triunfa; por desgracia, conozco a unos cuantos así."
+                ],
+                keyLabel: "tiene (o tenga) · a",
+                exp: "<em>Tenerle envidia a alguien</em> (con pronombre <em>le</em> usamos <em>a</em>; sin <em>le</em> sería <em>tener envidia de</em>). Con <em>la gente que</em> para un grupo general conocido suele usarse Indicativo (<em>tiene</em>)."
+            },
+            {
+                num: 11,
+                parts: [
+                    "¿Conoces alguna asociación local ",
+                    { type: "select", options: ["a", "en", "con"], ans: "a" },
+                    " la que ",
+                    { type: "input", clue: "[PERTENECER]", ans: "pertenezcan" },
+                    " jóvenes aficionados al cine clásico? No sé si hay alguna aquí."
+                ],
+                keyLabel: "a · pertenezcan",
+                exp: "<em>Pertenecer a algo</em>. No sabemos si existe tal asociación &rarr; Presente de Subjuntivo (<em>pertenezcan</em>)."
+            },
+            {
+                num: 12,
+                parts: [
+                    "Buscábamos un jefe que ",
+                    { type: "input", clue: "[SER]", ans: "fuera/fuese" },
+                    " consciente ",
+                    { type: "select", options: ["de", "a", "sobre"], ans: "de" },
+                    " nuestro esfuerzo diario, y por fin lo hemos encontrado."
+                ],
+                keyLabel: "fuera / fuese · de",
+                exp: "Verbo principal en pasado (<em>Buscábamos</em>) &rarr; Imperfecto de Subjuntivo (<em>fuera/fuese</em>); <em>ser consciente de algo</em>."
+            }
+        ]
+    };
+
+    // ДАННЫЕ УПРАЖНЕНИЯ 2 (12 карточек: 2 или 3 выпадающих списка)
+    const ex2Data = {
+        title: "2. Por y Para (matices B2) + Verbos con preposición",
+        desc: "Selecciona en cada desplegable la opción correcta combinando los usos avanzados de POR y PARA con las preposiciones que rigen los verbos.",
+        cards: [
+            {
+                num: 1,
+                parts: [
+                    "",
+                    { type: "select", options: ["Para", "Por"], ans: "Para" },
+                    " mí, es un error grave renunciar ",
+                    { type: "select", options: ["a", "de", "por"], ans: "a" },
+                    " tu tiempo libre solo ",
+                    { type: "select", options: ["para", "por"], ans: "para" },
+                    " ganar un poco más de sueldo."
+                ],
+                keyLabel: "Para · a · para",
+                exp: "<em>Para mí</em> (opinión personal) + <em>renunciar a algo</em> + <em>para + infinitivo</em> (finalidad o propósito)."
+            },
+            {
+                num: 2,
+                parts: [
+                    "A Marcos lo descartaron en la entrevista ",
+                    { type: "select", options: ["por", "para"], ans: "por" },
+                    " no haberse acostumbrado todavía ",
+                    { type: "select", options: ["a", "con", "en"], ans: "a" },
+                    " trabajar en equipo."
+                ],
+                keyLabel: "por · a",
+                exp: "<em>Por + infinitivo</em> indica la causa o el motivo («porque no se había acostumbrado»); <em>acostumbrarse a algo</em>."
+            },
+            {
+                num: 3,
+                parts: [
+                    "El taller de fotografía al que me he aficionado cuesta 40 euros ",
+                    { type: "select", options: ["por", "para"], ans: "por" },
+                    " persona, y la inscripción está ",
+                    { type: "select", options: ["por", "para"], ans: "por" },
+                    " cerrar esta misma tarde."
+                ],
+                keyLabel: "por · por",
+                exp: "<em>Por persona</em> expresa reparto/distribución; <em>estar por + infinitivo</em> señala una acción pendiente o a punto de ocurrir."
+            },
+            {
+                num: 4,
+                parts: [
+                    "¿Podrías presentar el informe ",
+                    { type: "select", options: ["por", "para"], ans: "por" },
+                    " mí mañana? Es que aún no me he dado cuenta ",
+                    { type: "select", options: ["de", "a", "sobre"], ans: "de" },
+                    " todos los fallos que tiene la tabla."
+                ],
+                keyLabel: "por · de",
+                exp: "<em>Por mí</em> expresa sustitución («en mi lugar»); <em>darse cuenta de algo</em>."
+            },
+            {
+                num: 5,
+                parts: [
+                    "Espero haber dejado de pensar ",
+                    { type: "select", options: ["en", "de", "a"], ans: "en" },
+                    " mi ex ",
+                    { type: "select", options: ["para", "por"], ans: "para" },
+                    " el verano que viene; no quiero arrepentirme ",
+                    { type: "select", options: ["de", "por", "a"], ans: "de" },
+                    " perder otro año triste."
+                ],
+                keyLabel: "en · para · de",
+                exp: "<em>Pensar en alguien</em> + <em>para + fecha</em> (plazo límite en el futuro) + <em>arrepentirse de algo</em>."
+            },
+            {
+                num: 6,
+                parts: [
+                    "La charla fue organizada ",
+                    { type: "select", options: ["por", "para"], ans: "por" },
+                    " una psicóloga que siempre asocia el estrés moderno ",
+                    { type: "select", options: ["con", "a", "de"], ans: "con" },
+                    " la falta de descanso real."
+                ],
+                keyLabel: "por · con",
+                exp: "<em>Por</em> introduce al autor/agente en voz pasiva (<em>fue organizada por</em>); <em>asociar algo con algo</em>."
+            },
+            {
+                num: 7,
+                parts: [
+                    "Estos libros de ciencia ficción son ",
+                    { type: "select", options: ["para", "por"], ans: "para" },
+                    " mi hermano: tiene mucha facilidad ",
+                    { type: "select", options: ["para", "de", "en"], ans: "para" },
+                    " engancharse a sagas largas."
+                ],
+                keyLabel: "para · para",
+                exp: "<em>Para + persona</em> indica el destinatario; <em>tener facilidad para algo / hacer algo</em>."
+            },
+            {
+                num: 8,
+                parts: [
+                    "Se mudó a la costa ",
+                    { type: "select", options: ["para", "por"], ans: "para" },
+                    " disfrutar más ",
+                    { type: "select", options: ["de", "con", "por"], ans: "de" },
+                    " la vida y no vivir tan pendiente ",
+                    { type: "select", options: ["de", "a", "por"], ans: "de" },
+                    " las apariencias."
+                ],
+                keyLabel: "para · de · de",
+                exp: "<em>Para + infinitivo</em> expresa finalidad; <em>disfrutar de algo</em> y <em>estar pendiente de algo</em>."
+            },
+            {
+                num: 9,
+                parts: [
+                    "",
+                    { type: "select", options: ["Por", "Para"], ans: "Por" },
+                    " enamorarse ",
+                    { type: "select", options: ["de", "con", "a"], ans: "de" },
+                    " la persona equivocada, estuvo a punto de dejar su carrera artística."
+                ],
+                keyLabel: "Por · de",
+                exp: "<em>Por + infinitivo</em> expresa la razón o causa de algo; <em>enamorarse de alguien</em>."
+            },
+            {
+                num: 10,
+                parts: [
+                    "Todavía quedan tres candidatos ",
+                    { type: "select", options: ["por", "para"], ans: "por" },
+                    " entrevistar, pero ",
+                    { type: "select", options: ["para", "por"], ans: "para" },
+                    " el director ninguno tiene ganas reales ",
+                    { type: "select", options: ["de", "a", "para"], ans: "de" },
+                    " asumir el puesto."
+                ],
+                keyLabel: "por · para · de",
+                exp: "<em>Quedar / estar por + infinitivo</em> (acción aún pendiente) + <em>para el director</em> (opinión) + <em>tener ganas de algo</em>."
+            },
+            {
+                num: 11,
+                parts: [
+                    "Nunca he tenido envidia ",
+                    { type: "select", options: ["de", "a", "por"], ans: "de" },
+                    " su dinero; al contrario, trabajé el turno del sábado ",
+                    { type: "select", options: ["por", "para"], ans: "por" },
+                    " él cuando estuvo enfermo."
+                ],
+                keyLabel: "de · por",
+                exp: "Sin pronombre indirecto usamos <em>tener envidia de algo/alguien</em>; <em>trabajar por él</em> indica sustitución («en su lugar»)."
+            },
+            {
+                num: 12,
+                parts: [
+                    "Tenemos que tener el proyecto listo ",
+                    { type: "select", options: ["para", "por"], ans: "para" },
+                    " el lunes, así que deja de darle vueltas ",
+                    { type: "select", options: ["a", "en", "de"], ans: "a" },
+                    " los detalles sin importancia."
+                ],
+                keyLabel: "para · a",
+                exp: "<em>Para el lunes</em> marca la fecha límite (plazo); <em>darle vueltas a algo</em>."
+            }
+        ]
+    };
+
+    let activeTab = 1;
+    let focusedInput = null;
+    let showAllNotes = { 1: false, 2: false };
+
+    // Состояние ответов и случайного порядка опций для каждой вкладки
+    const tabStates = {
+        1: { values: {}, checked: {}, shuffled: {} },
+        2: { values: {}, checked: {}, shuffled: {} }
+    };
+
+    function shuffleArray(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+    }
+
+    function initShuffledOptions(tabNum) {
+        const dataset = tabNum === 1 ? ex1Data : ex2Data;
+        dataset.cards.forEach((card, cIdx) => {
+            card.parts.forEach((part, pIdx) => {
+                if (typeof part === "object" && part.type === "select") {
+                    tabStates[tabNum].shuffled[`${cIdx}_${pIdx}`] = shuffleArray(part.options);
+                }
+            });
+        });
+    }
+
+    function initTheme() {
+        try {
+            const saved = localStorage.getItem(THEME_KEY);
+            if (saved === "light" || saved === "dark") {
+                document.documentElement.setAttribute("data-theme", saved);
+            } else {
+                document.documentElement.setAttribute("data-theme", "dark");
+            }
+        } catch (e) {
+            document.documentElement.setAttribute("data-theme", "dark");
+        }
+    }
+
+    function toggleTheme() {
+        const root = document.documentElement;
+        const curr = root.getAttribute("data-theme") || "dark";
+        const next = curr === "dark" ? "light" : "dark";
+        root.setAttribute("data-theme", next);
+        try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+    }
+
+    function normalizeText(str) {
+        return (str || "").toLowerCase().trim().replace(/\s+/g, " ");
+    }
+
+    function insertSpanishChar(e, ch) {
+        e.preventDefault();
+        if (!focusedInput || activeTab !== 1) return;
+        const start = focusedInput.selectionStart;
+        const end = focusedInput.selectionEnd;
+        const val = focusedInput.value;
+        focusedInput.value = val.substring(0, start) + ch + val.substring(end);
+        focusedInput.selectionStart = focusedInput.selectionEnd = start + ch.length;
+        focusedInput.dispatchEvent(new Event("input"));
+        focusedInput.focus();
+    }
+
+    function switchTab(tabNum) {
+        activeTab = tabNum;
+        focusedInput = null;
+        document.getElementById("tab-btn-1").classList.toggle("active", tabNum === 1);
+        document.getElementById("tab-btn-2").classList.toggle("active", tabNum === 2);
+        document.getElementById("char-toolbar").classList.toggle("hidden", tabNum !== 1);
+        renderActiveTab();
+    }
+
+    function isFieldCorrect(partObj, rawUserVal) {
+        const userNorm = normalizeText(rawUserVal);
+        if (!userNorm) return false;
+        const validList = partObj.ans.split("/").map(normalizeText);
+        return validList.includes(userNorm);
+    }
+
+    function renderActiveTab() {
+        const dataset = activeTab === 1 ? ex1Data : ex2Data;
+        const st = tabStates[activeTab];
+
+        document.getElementById("section-title").textContent = dataset.title;
+        document.getElementById("section-desc").textContent = dataset.desc;
+
+        const grid = document.getElementById("cards-grid");
+        grid.innerHTML = "";
+
+        dataset.cards.forEach((card, cIdx) => {
+            const cardEl = document.createElement("article");
+            cardEl.className = "q-card";
+            cardEl.id = `card-${activeTab}-${cIdx}`;
+
+            const sentenceDiv = document.createElement("div");
+            sentenceDiv.className = "q-sentence";
+
+            const numSpan = document.createElement("span");
+            numSpan.className = "q-num";
+            numSpan.textContent = card.num;
+            sentenceDiv.appendChild(numSpan);
+
+            if (card.badge) {
+                const badgeSpan = document.createElement("span");
+                badgeSpan.className = "context-pill";
+                badgeSpan.textContent = card.badge;
+                sentenceDiv.appendChild(badgeSpan);
+            }
+
+            card.parts.forEach((part, pIdx) => {
+                if (typeof part === "string") {
+                    if (part) sentenceDiv.appendChild(document.createTextNode(part));
+                } else if (part.type === "input") {
+                    const clueSpan = document.createElement("span");
+                    clueSpan.className = "verb-clue";
+                    clueSpan.textContent = part.clue + " ";
+                    sentenceDiv.appendChild(clueSpan);
+
+                    const key = `${cIdx}_${pIdx}`;
+                    const inp = document.createElement("input");
+                    inp.type = "text";
+                    inp.className = "verb-input";
+                    inp.placeholder = "verbo...";
+                    inp.autocomplete = "off";
+                    inp.spellcheck = false;
+                    inp.dataset.key = key;
+                    inp.value = st.values[key] || "";
+
+                    inp.addEventListener("focus", () => { focusedInput = inp; });
+                    inp.addEventListener("input", () => {
+                        st.values[key] = inp.value;
+                        inp.classList.remove("field-correct", "field-wrong");
+                        updateCounters();
+                    });
+                    inp.addEventListener("keydown", (ev) => {
+                        if (ev.key === "Enter") {
+                            ev.preventDefault();
+                            checkCard(cIdx);
+                        }
+                    });
+
+                    sentenceDiv.appendChild(inp);
+                } else if (part.type === "select") {
+                    const key = `${cIdx}_${pIdx}`;
+                    const sel = document.createElement("select");
+                    sel.className = "prep-select";
+                    sel.dataset.key = key;
+
+                    const defOpt = document.createElement("option");
+                    defOpt.value = "";
+                    defOpt.textContent = "—";
+                    sel.appendChild(defOpt);
+
+                    const opts = st.shuffled[key] || part.options;
+                    opts.forEach(optVal => {
+                        const o = document.createElement("option");
+                        o.value = optVal;
+                        o.textContent = optVal;
+                        sel.appendChild(o);
+                    });
+
+                    if (st.values[key]) sel.value = st.values[key];
+
+                    sel.addEventListener("change", () => {
+                        st.values[key] = sel.value;
+                        sel.classList.remove("field-correct", "field-wrong");
+                        updateCounters();
+                    });
+
+                    sentenceDiv.appendChild(sel);
+                }
+            });
+
+            const bottomWrap = document.createElement("div");
+
+            const barDiv = document.createElement("div");
+            barDiv.className = "card-bottom";
+
+            const statusSpan = document.createElement("span");
+            statusSpan.className = "card-status";
+            statusSpan.id = `status-${activeTab}-${cIdx}`;
+            statusSpan.textContent = "Sin comprobar";
+
+            const checkBtn = document.createElement("button");
+            checkBtn.type = "button";
+            checkBtn.className = "btn-card-check";
+            checkBtn.textContent = "Comprobar";
+            checkBtn.addEventListener("click", () => checkCard(cIdx));
+
+            barDiv.appendChild(statusSpan);
+            barDiv.appendChild(checkBtn);
+
+            const expDiv = document.createElement("div");
+            expDiv.className = "explanation-box" + (showAllNotes[activeTab] ? " show" : "");
+            expDiv.id = `exp-${activeTab}-${cIdx}`;
+            expDiv.innerHTML = `🔑 <strong>Clave (${card.keyLabel}):</strong> ${card.exp}`;
+
+            bottomWrap.appendChild(barDiv);
+            bottomWrap.appendChild(expDiv);
+
+            cardEl.appendChild(sentenceDiv);
+            cardEl.appendChild(bottomWrap);
+            grid.appendChild(cardEl);
+
+            if (st.checked[cIdx]) {
+                applyValidationVisuals(cIdx, false);
+            }
+        });
+
+        updateCounters();
+    }
+
+    function applyValidationVisuals(cIdx, animateWrong = true) {
+        const dataset = activeTab === 1 ? ex1Data : ex2Data;
+        const st = tabStates[activeTab];
+        const card = dataset.cards[cIdx];
+        const cardEl = document.getElementById(`card-${activeTab}-${cIdx}`);
+        const statusEl = document.getElementById(`status-${activeTab}-${cIdx}`);
+        const expEl = document.getElementById(`exp-${activeTab}-${cIdx}`);
+
+        let allOk = true;
+        let anyEmpty = false;
+
+        card.parts.forEach((part, pIdx) => {
+            if (typeof part !== "object") return;
+            const key = `${cIdx}_${pIdx}`;
+            const domField = cardEl.querySelector(`[data-key="${key}"]`);
+            const rawVal = st.values[key] || "";
+
+            domField.classList.remove("field-correct", "field-wrong");
+
+            if (!normalizeText(rawVal)) {
+                anyEmpty = true;
+                allOk = false;
+                if (animateWrong) void domField.offsetWidth;
+                domField.classList.add("field-wrong");
+            } else if (isFieldCorrect(part, rawVal)) {
+                domField.classList.add("field-correct");
+            } else {
+                allOk = false;
+                if (animateWrong) void domField.offsetWidth;
+                domField.classList.add("field-wrong");
+            }
+        });
+
+        cardEl.classList.remove("card-correct", "card-wrong");
+        cardEl.classList.add(allOk ? "card-correct" : "card-wrong");
+
+        if (allOk) {
+            statusEl.className = "card-status ok";
+            statusEl.textContent = "✓ ¡Correcto!";
+        } else if (anyEmpty) {
+            statusEl.className = "card-status err";
+            statusEl.textContent = "⚠️ Falta completar algún campo";
+        } else {
+            statusEl.className = "card-status err";
+            statusEl.textContent = "✗ Revisa los campos en rojo";
+        }
+
+        expEl.classList.add("show");
+        return allOk;
+    }
+
+    function checkCard(cIdx) {
+        tabStates[activeTab].checked[cIdx] = true;
+        applyValidationVisuals(cIdx, true);
+        updateCounters();
+    }
+
+    function checkAllInTab() {
+        const dataset = activeTab === 1 ? ex1Data : ex2Data;
+        dataset.cards.forEach((_, cIdx) => {
+            tabStates[activeTab].checked[cIdx] = true;
+            applyValidationVisuals(cIdx, true);
+        });
+        updateCounters();
+    }
+
+    function toggleAllExplanations() {
+        showAllNotes[activeTab] = !showAllNotes[activeTab];
+        document.querySelectorAll(".explanation-box").forEach(box => {
+            box.classList.toggle("show", showAllNotes[activeTab]);
+        });
+    }
+
+    function updateCounters() {
+        const dataset = activeTab === 1 ? ex1Data : ex2Data;
+        const st = tabStates[activeTab];
+        let completedCards = 0;
+        let perfectCards = 0;
+
+        dataset.cards.forEach((card, cIdx) => {
+            let cardFilled = true;
+            let cardCorrect = true;
+
+            card.parts.forEach((part, pIdx) => {
+                if (typeof part !== "object") return;
+                const val = st.values[`${cIdx}_${pIdx}`] || "";
+                if (!normalizeText(val)) {
+                    cardFilled = false;
+                    cardCorrect = false;
+                } else if (!isFieldCorrect(part, val)) {
+                    cardCorrect = false;
+                }
+            });
+
+            if (cardFilled) completedCards++;
+            if (st.checked[cIdx] && cardCorrect) perfectCards++;
+        });
+
+        document.getElementById("progress-badge").textContent = `Completados: ${completedCards} / ${dataset.cards.length}`;
+        document.getElementById("tab-score").textContent = `Tarjetas perfectas: ${perfectCards} / ${dataset.cards.length}`;
+    }
+
+    function resetActiveTab() {
+        tabStates[activeTab] = { values: {}, checked: {}, shuffled: {} };
+        showAllNotes[activeTab] = false;
+        initShuffledOptions(activeTab);
+        renderActiveTab();
+    }
+
+    initTheme();
+    initShuffledOptions(1);
+    initShuffledOptions(2);
+    renderActiveTab();
+</script>
+
+</body>
+</html>
