@@ -1,0 +1,1354 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unidad de Perfiles: Caso Cerrado</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        /* ТЕМНАЯ ТЕМА ПО УМОЛЧАНИЮ (криминалистическая база в духе Notion #191919) */
+        :root,
+        :root[data-theme="dark"] {
+            --bg-main: #191919;
+            --bg-panel: #212121;
+            --bg-card: #242424;
+            --bg-evidence: #1d2622;
+            --border-panel: #333333;
+            --border-evidence: #2c4036;
+            --text-main: #e8e8e6;
+            --text-muted: #9b9b97;
+            --accent: #d4a853;
+            --accent-soft: rgba(212, 168, 83, 0.14);
+            --accent-border: #614f2a;
+            --select-bg: rgba(0, 0, 0, 0.42);
+            --select-border: #4a4a46;
+            --success: #4ade80;
+            --success-strong: #22c55e;
+            --success-bg: rgba(74, 222, 128, 0.13);
+            --error: #f87171;
+            --error-bg: rgba(248, 113, 113, 0.14);
+            --p1: #38bdf8;
+            --p1-bg: rgba(56, 189, 248, 0.15);
+            --p2: #fb923c;
+            --p2-bg: rgba(251, 146, 60, 0.15);
+            --stamp-color: #4ade80;
+            --stamp-bg: rgba(20, 45, 30, 0.92);
+            --font-ui: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+        }
+
+        /* СВЕТЛАЯ ТЕМА ПО КНОПКЕ (под светлый Notion) */
+        :root[data-theme="light"] {
+            --bg-main: #ffffff;
+            --bg-panel: #f7f6f3;
+            --bg-card: #fbfaf8;
+            --bg-evidence: #eef4f0;
+            --border-panel: #e3e1db;
+            --border-evidence: #cbe0d2;
+            --text-main: #2f2e2a;
+            --text-muted: #787774;
+            --accent: #9a6700;
+            --accent-soft: rgba(154, 103, 0, 0.1);
+            --accent-border: #decb9f;
+            --select-bg: #ffffff;
+            --select-border: #c9c5bc;
+            --success: #15803d;
+            --success-strong: #16a34a;
+            --success-bg: rgba(21, 128, 61, 0.11);
+            --error: #dc2626;
+            --error-bg: rgba(220, 38, 38, 0.1);
+            --p1: #0284c7;
+            --p1-bg: rgba(2, 132, 199, 0.12);
+            --p2: #ea580c;
+            --p2-bg: rgba(234, 88, 12, 0.12);
+            --stamp-color: #15803d;
+            --stamp-bg: rgba(236, 253, 243, 0.96);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-ui);
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            margin: 0;
+            padding: 12px 14px 22px;
+            line-height: 1.55;
+            transition: background-color 0.25s, color 0.25s;
+        }
+
+        .container {
+            max-width: 980px;
+            margin: 0 auto;
+        }
+
+        /* ШАПКА БАЗЫ ДАННЫХ */
+        .db-header {
+            background-color: var(--bg-panel);
+            border: 1px solid var(--border-panel);
+            border-left: 4px solid var(--accent);
+            border-radius: 10px;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .db-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .db-badge {
+            font-family: var(--font-mono);
+            font-size: 0.74em;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            padding: 3px 8px;
+            border-radius: 5px;
+            background-color: var(--accent-soft);
+            color: var(--accent);
+            border: 1px solid var(--accent-border);
+        }
+
+        .db-title {
+            font-weight: 800;
+            font-size: 1.06em;
+            letter-spacing: -0.01em;
+        }
+
+        .db-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .status-counter {
+            font-family: var(--font-mono);
+            font-size: 0.8em;
+            font-weight: 700;
+            color: var(--accent);
+            background-color: var(--select-bg);
+            border: 1px solid var(--border-panel);
+            padding: 4px 10px;
+            border-radius: 99px;
+        }
+
+        .top-btn {
+            background-color: var(--select-bg);
+            color: var(--text-main);
+            border: 1px solid var(--border-panel);
+            border-radius: 6px;
+            padding: 5px 10px;
+            font-family: inherit;
+            font-size: 0.82em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .top-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* ВКЛАДКИ ДОСЬЕ (3 EXPEDIENTES) */
+        .tabs-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .tab-btn {
+            background-color: var(--bg-panel);
+            color: var(--text-muted);
+            border: 1.5px solid var(--border-panel);
+            border-radius: 9px;
+            padding: 10px 12px;
+            text-align: left;
+            font-family: inherit;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .tab-btn:hover {
+            color: var(--text-main);
+            border-color: var(--accent-border);
+        }
+
+        .tab-btn.active {
+            background-color: var(--accent-soft);
+            border-color: var(--accent);
+            color: var(--text-main);
+        }
+
+        .tab-code {
+            font-family: var(--font-mono);
+            font-size: 0.75em;
+            font-weight: 700;
+            color: var(--accent);
+            display: block;
+        }
+
+        .tab-name {
+            font-weight: 700;
+            font-size: 0.88em;
+            display: block;
+            margin-top: 2px;
+        }
+
+        .tab-state {
+            font-family: var(--font-mono);
+            font-size: 0.78em;
+            font-weight: 700;
+            padding: 3px 7px;
+            border-radius: 6px;
+            background-color: var(--select-bg);
+            border: 1px solid var(--border-panel);
+            flex-shrink: 0;
+        }
+
+        .tab-state.solved {
+            color: var(--success);
+            border-color: var(--success);
+            background-color: var(--success-bg);
+        }
+
+        /* ДВУХКОЛОНОЧНАЯ РАБОЧАЯ ОБЛАСТЬ ДОСЬЕ */
+        .dossier-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.35fr;
+            gap: 14px;
+            align-items: start;
+        }
+
+        /* ЛЕВАЯ КАРТОЧКА: УЛИКИ */
+        .evidence-panel {
+            background-color: var(--bg-evidence);
+            border: 1px solid var(--border-evidence);
+            border-radius: 12px;
+            padding: 16px 18px;
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding-bottom: 10px;
+            margin-bottom: 12px;
+            border-bottom: 1px solid var(--border-evidence);
+        }
+
+        .panel-kicker {
+            font-family: var(--font-mono);
+            font-size: 0.78em;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--accent);
+        }
+
+        .case-codename {
+            font-size: 1.05em;
+            font-weight: 800;
+            margin: 0 0 12px;
+            color: var(--text-main);
+        }
+
+        .clue-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .clue-item {
+            background-color: var(--select-bg);
+            border: 1px solid var(--border-evidence);
+            border-radius: 8px;
+            padding: 10px 12px;
+            font-size: 0.9em;
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+        }
+
+        .clue-num {
+            font-family: var(--font-mono);
+            font-size: 0.78em;
+            font-weight: 700;
+            color: var(--accent);
+            background-color: var(--accent-soft);
+            border: 1px solid var(--accent-border);
+            border-radius: 5px;
+            padding: 2px 6px;
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+
+        /* ПРАВАЯ КАРТОЧКА: РЕКОНСТРУКЦИЯ ПРОФИЛЯ */
+        .profile-panel {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-panel);
+            border-radius: 12px;
+            padding: 16px 18px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .profile-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding-bottom: 10px;
+            margin-bottom: 12px;
+            border-bottom: 1px solid var(--border-panel);
+            flex-wrap: wrap;
+        }
+
+        .accuracy-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-family: var(--font-mono);
+            font-size: 0.78em;
+            color: var(--text-muted);
+        }
+
+        .mini-bar {
+            width: 80px;
+            height: 6px;
+            background-color: var(--select-bg);
+            border-radius: 99px;
+            overflow: hidden;
+            border: 1px solid var(--border-panel);
+        }
+
+        .mini-bar-fill {
+            height: 100%;
+            width: 0%;
+            background-color: var(--accent);
+            transition: width 0.35s ease, background-color 0.3s;
+        }
+
+        .mini-bar-fill.complete {
+            background-color: var(--success-strong);
+        }
+
+        /* ШТАМП CASO CERRADO */
+        .stamp-badge {
+            display: none;
+            position: absolute;
+            top: 14px;
+            right: 16px;
+            font-family: var(--font-mono);
+            font-weight: 800;
+            font-size: 0.92em;
+            letter-spacing: 0.1em;
+            color: var(--stamp-color);
+            background-color: var(--stamp-bg);
+            border: 2.5px solid var(--stamp-color);
+            border-radius: 6px;
+            padding: 5px 12px;
+            transform: rotate(-6deg) scale(1);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+            z-index: 5;
+            pointer-events: none;
+        }
+
+        .stamp-badge.show {
+            display: inline-block;
+            animation: stampSlam 0.38s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+        }
+
+        @keyframes stampSlam {
+            0% { opacity: 0; transform: rotate(-14deg) scale(2.1); }
+            70% { opacity: 1; transform: rotate(-5deg) scale(0.94); }
+            100% { opacity: 1; transform: rotate(-6deg) scale(1); }
+        }
+
+        .profile-rows {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .profile-row {
+            background-color: var(--bg-panel);
+            border: 1px solid var(--border-panel);
+            border-radius: 8px;
+            padding: 10px 13px;
+            font-size: 0.92em;
+            line-height: 2.05;
+            transition: border-color 0.2s;
+        }
+
+        .profile-row.row-ok {
+            border-color: var(--success);
+        }
+
+        .profile-row.row-err {
+            border-color: var(--error);
+        }
+
+        .row-label {
+            font-weight: 700;
+            color: var(--accent);
+            margin-right: 4px;
+        }
+
+        /* ВЫПАДАЮЩИЕ СПИСКИ */
+        select.dossier-select {
+            appearance: none;
+            -webkit-appearance: none;
+            background-color: var(--select-bg);
+            color: var(--text-main);
+            border: 1.5px solid var(--select-border);
+            border-radius: 6px;
+            padding: 3px 25px 3px 9px;
+            font-family: inherit;
+            font-size: 0.92em;
+            font-weight: 600;
+            cursor: pointer;
+            outline: none;
+            margin: 0 2px;
+            transition: border-color 0.2s, background-color 0.2s, color 0.2s;
+            background-image: linear-gradient(45deg, transparent 50%, var(--accent) 50%),
+                              linear-gradient(135deg, var(--accent) 50%, transparent 50%);
+            background-position: calc(100% - 13px) 52%, calc(100% - 8px) 52%;
+            background-size: 5px 5px, 5px 5px;
+            background-repeat: no-repeat;
+        }
+
+        select.dossier-select:focus {
+            border-color: var(--accent);
+        }
+
+        select.dossier-select.is-correct {
+            border-color: var(--success);
+            background-color: var(--success-bg);
+            color: var(--success);
+        }
+
+        select.dossier-select.is-wrong {
+            border-color: var(--error);
+            background-color: var(--error-bg);
+            color: var(--error);
+            animation: shake 0.3s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-4px); }
+            75% { transform: translateX(4px); }
+        }
+
+        /* КНОПКА VERIFICAR PERFIL И СООБЩЕНИЕ */
+        .verify-bar {
+            margin-top: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .verify-msg {
+            font-size: 0.86em;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .verify-msg.ok { color: var(--success); }
+        .verify-msg.err { color: var(--error); }
+
+        .btn-verify {
+            background-color: var(--accent);
+            color: #191919;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 18px;
+            font-family: var(--font-mono);
+            font-size: 0.86em;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            cursor: pointer;
+            transition: transform 0.15s, opacity 0.2s;
+        }
+
+        :root[data-theme="light"] .btn-verify {
+            color: #ffffff;
+        }
+
+        .btn-verify:hover {
+            opacity: 0.92;
+            transform: translateY(-1px);
+        }
+
+        /* НИЖНИЙ БЛОК ДЕБАТОВ И ГОЛОСОВАНИЯ ДВУХ ДЕТЕКТИВОВ */
+        .verdict-drawer {
+            display: none;
+            margin-top: 16px;
+            background-color: var(--bg-panel);
+            border: 1.5px solid var(--success);
+            border-radius: 12px;
+            padding: 18px 20px;
+            animation: slideUp 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .verdict-drawer.show {
+            display: block;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(14px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .verdict-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .verdict-kicker {
+            font-family: var(--font-mono);
+            font-size: 0.78em;
+            font-weight: 700;
+            color: var(--success);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .verdict-question {
+            font-size: 1.04em;
+            font-weight: 700;
+            margin: 0 0 14px;
+            color: var(--text-main);
+        }
+
+        .hypotheses-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .hyp-card {
+            background-color: var(--bg-card);
+            border: 1.5px solid var(--border-panel);
+            border-radius: 10px;
+            padding: 14px 15px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .hyp-title {
+            font-family: var(--font-mono);
+            font-size: 0.78em;
+            font-weight: 700;
+            color: var(--accent);
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .hyp-text {
+            font-size: 0.93em;
+            line-height: 1.5;
+        }
+
+        .vote-buttons {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .vote-btn {
+            flex: 1;
+            background-color: var(--select-bg);
+            color: var(--text-muted);
+            border: 1.5px solid var(--border-panel);
+            border-radius: 7px;
+            padding: 7px 10px;
+            font-family: inherit;
+            font-size: 0.82em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.18s;
+            text-align: center;
+        }
+
+        .vote-btn:hover {
+            color: var(--text-main);
+        }
+
+        .vote-btn.voted-p1 {
+            background-color: var(--p1-bg);
+            border-color: var(--p1);
+            color: var(--p1);
+        }
+
+        .vote-btn.voted-p2 {
+            background-color: var(--p2-bg);
+            border-color: var(--p2);
+            color: var(--p2);
+        }
+
+        .debate-prompt {
+            display: none;
+            margin-top: 12px;
+            padding: 10px 14px;
+            border-radius: 8px;
+            background-color: var(--accent-soft);
+            border-left: 3px solid var(--accent);
+            font-size: 0.88em;
+        }
+
+        .debate-prompt.show {
+            display: block;
+        }
+
+        @media (max-width: 780px) {
+            .tabs-row {
+                grid-template-columns: 1fr;
+            }
+            .dossier-grid {
+                grid-template-columns: 1fr;
+            }
+            .hypotheses-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- ШАПКА БАЗЫ ПРОФИЛЕЙ -->
+    <div class="db-header">
+        <div class="db-title-wrap">
+            <span class="db-badge">🕵️‍♂️ Unidad de Perfiles</span>
+            <span class="db-title">Archivo Confidencial: Caso Cerrado</span>
+        </div>
+        <div class="db-controls">
+            <span class="status-counter" id="cases-counter">Casos cerrados: 0 / 3</span>
+            <button type="button" class="top-btn" onclick="toggleSound()" id="sound-btn" title="Activar / silenciar efecto de sello">
+                🔊 Sonido: ON
+            </button>
+            <button type="button" class="top-btn" onclick="resetCurrentOrAll()" title="Reiniciar todos los expedientes">
+                ↺ Reiniciar
+            </button>
+            <button type="button" class="top-btn" onclick="toggleTheme()" title="Cambiar modo oscuro / claro">
+                🌓 Tema
+            </button>
+        </div>
+    </div>
+
+    <!-- ВКЛАДКИ 3 ДОСЬЕ -->
+    <div class="tabs-row" id="tabs-row"></div>
+
+    <!-- ОСНОВНАЯ ПАНЕЛЬ РАССЛЕДОВАНИЯ -->
+    <div class="dossier-grid">
+        <!-- СЛЕВА: УЛИКИ -->
+        <div class="evidence-panel">
+            <div class="panel-header">
+                <span class="panel-kicker" id="ev-kicker">🔍 Pruebas halladas</span>
+                <span class="db-badge" id="ev-code">EXP #01</span>
+            </div>
+            <h2 class="case-codename" id="case-codename"></h2>
+            <ul class="clue-list" id="clue-list"></ul>
+        </div>
+
+        <!-- СПРАВА: БЛАНК ПРОФИЛЯ -->
+        <div class="profile-panel">
+            <div class="stamp-badge" id="stamp-badge">✓ CASO CERRADO</div>
+
+            <div class="profile-header">
+                <span class="panel-kicker">📋 Reconstrucción del perfil (5 líneas)</span>
+                <div class="accuracy-wrap">
+                    <span id="filled-label">0 / 9 datos</span>
+                    <div class="mini-bar">
+                        <div class="mini-bar-fill" id="mini-bar-fill"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="profile-rows" id="profile-rows"></div>
+
+            <div class="verify-bar">
+                <div class="verify-msg" id="verify-msg">Analiza las pruebas de la izquierda y completa los desplegables.</div>
+                <button type="button" class="btn-verify" onclick="verifyProfile()">
+                    🔍 VERIFICAR PERFIL
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- СНИЗУ: ВЕРДИКТ И ГОЛОСОВАНИЕ ДВУХ СТУДЕНТОВ -->
+    <div class="verdict-drawer" id="verdict-drawer">
+        <div class="verdict-top">
+            <span class="verdict-kicker">⚖️ Veredicto final de los detectives · Debate oral</span>
+        </div>
+        <p class="verdict-question" id="verdict-question"></p>
+
+        <div class="hypotheses-grid">
+            <!-- Гипотеза A -->
+            <div class="hyp-card">
+                <div>
+                    <div class="hyp-title">🔘 Hipótesis A</div>
+                    <div class="hyp-text" id="hyp-text-A"></div>
+                </div>
+                <div class="vote-buttons">
+                    <button type="button" class="vote-btn" id="vote-p1-A" onclick="castVote(1, 'A')">
+                        ⚡ Jugador 1 vota A
+                    </button>
+                    <button type="button" class="vote-btn" id="vote-p2-A" onclick="castVote(2, 'A')">
+                        🔥 Jugador 2 vota A
+                    </button>
+                </div>
+            </div>
+
+            <!-- Гипотеза B -->
+            <div class="hyp-card">
+                <div>
+                    <div class="hyp-title">🔘 Hipótesis B</div>
+                    <div class="hyp-text" id="hyp-text-B"></div>
+                </div>
+                <div class="vote-buttons">
+                    <button type="button" class="vote-btn" id="vote-p1-B" onclick="castVote(1, 'B')">
+                        ⚡ Jugador 1 vota B
+                    </button>
+                    <button type="button" class="vote-btn" id="vote-p2-B" onclick="castVote(2, 'B')">
+                        🔥 Jugador 2 vota B
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="debate-prompt" id="debate-prompt"></div>
+    </div>
+</div>
+
+<script>
+    const THEME_KEY = "unidad_perfiles_theme";
+
+    const expedientes = [
+        {
+            id: "01",
+            tabTitle: "Expediente #01",
+            shortSub: "El fantasma del ático",
+            codename: "Expediente #01: «El fantasma del ático»",
+            cluesLabel: "🔍 Pruebas halladas en el piso",
+            clues: [
+                "Un reloj suizo en la mesilla, pero en el armario solo hay sudaderas XXL sin logos y zapatillas gastadas.",
+                "Tres entradas de cine de autor de este mes — siempre una sola butaca.",
+                "Una foto rota en la papelera y una caja con cosas de otra persona lista para enviar por mensajero.",
+                "Un contrato recién firmado como consultor autónomo tras diez años en un banco."
+            ],
+            rows: [
+                {
+                    label: "1. Economía y estilo:",
+                    parts: [
+                        "Tiene un nivel adquisitivo ",
+                        { options: ["alto", "bajo"], ans: "alto" },
+                        ", aunque viste ",
+                        { options: ["con ropa holgada", "de traje caro"], ans: "con ropa holgada" },
+                        "."
+                    ]
+                },
+                {
+                    label: "2. Gustos culturales:",
+                    parts: [
+                        "Le apasiona ",
+                        { options: ["el cine indie", "la vida familiar"], ans: "el cine indie" },
+                        " y disfruta ",
+                        { options: ["de", "a"], ans: "de" },
+                        " los planes en solitario."
+                    ]
+                },
+                {
+                    label: "3. Situación sentimental:",
+                    parts: [
+                        "Acaba de ",
+                        { options: ["sufrir una ruptura", "formar una familia"], ans: "sufrir una ruptura" },
+                        " y ahora ",
+                        { options: ["vive solo", "tiene pareja de hecho"], ans: "vive solo" },
+                        "."
+                    ]
+                },
+                {
+                    label: "4. Cambio vital:",
+                    parts: [
+                        "Decidió ",
+                        { options: ["renunciar a", "arrepentirse de"], ans: "renunciar a" },
+                        " su empleo fijo en el banco y ",
+                        { options: ["hacerse", "volverse"], ans: "hacerse" },
+                        " consultor independiente."
+                    ]
+                },
+                {
+                    label: "5. Estado psicológico:",
+                    parts: [
+                        "Todavía intenta ",
+                        { options: ["acostumbrarse a", "pensar a"], ans: "acostumbrarse a" },
+                        " su nueva etapa tras el desengaño."
+                    ]
+                }
+            ],
+            verdictQuestion: "¿Creéis que en seis meses estará mejor que antes o se arrepentirá?",
+            hypA: "Se va a sentir libre y muy a gusto porque necesitaba recuperar su independencia.",
+            hypB: "Se va a quedar bastante solo y pronto echará de menos la estabilidad que tenía."
+        },
+        {
+            id: "02",
+            tabTitle: "Expediente #02",
+            shortSub: "Operación Garaje Suburbano",
+            codename: "Expediente #02: «Operación Garaje Suburbano»",
+            cluesLabel: "🔍 Pruebas halladas",
+            clues: [
+                "Factura de una colección limitada de figuras de «Dune» y dos mandos de consola personalizados.",
+                "Hipoteca compartida al 50 % de un adosado a las afueras de la ciudad (sin libro de familia ni boda).",
+                "Mensajes constantes cada diez minutos mirando la cotización de sus acciones en bolsa.",
+                "Un carné de socio fundador de un club local de juegos de rol donde antes era un simple novato."
+            ],
+            rows: [
+                {
+                    label: "1. Origen y entorno:",
+                    parts: [
+                        "Reside en ",
+                        { options: ["los suburbios", "el centro turístico"], ans: "los suburbios" },
+                        " y pertenece a ",
+                        { options: ["la clase media", "la adolescencia"], ans: "la clase media" },
+                        "."
+                    ]
+                },
+                {
+                    label: "2. Tiempo libre:",
+                    parts: [
+                        "Es muy aficionado ",
+                        { options: ["a la ciencia ficción", "al deporte extremo"], ans: "a la ciencia ficción" },
+                        " y tiene afición ",
+                        { options: ["por", "con"], ans: "por" },
+                        " los videojuegos."
+                    ]
+                },
+                {
+                    label: "3. Vida afectiva:",
+                    parts: [
+                        "Tiene una ",
+                        { options: ["pareja de hecho", "relación rota"], ans: "pareja de hecho" },
+                        " sólida y ",
+                        { options: ["comparten", "suelen"], ans: "comparten" },
+                        " los gastos de la casa."
+                    ]
+                },
+                {
+                    label: "4. Manías:",
+                    parts: [
+                        "Siempre está demasiado ",
+                        { options: ["pendiente de", "consciente a"], ans: "pendiente de" },
+                        " sus inversiones, por eso algunos dicen que ",
+                        { options: ["se ha vuelto", "se ha hecho"], ans: "se ha vuelto" },
+                        " un poco materialista."
+                    ]
+                },
+                {
+                    label: "5. Evolución en su hobby:",
+                    parts: [
+                        "Con los años ",
+                        { options: ["se ha convertido en", "se ha quedado en"], ans: "se ha convertido en" },
+                        " el organizador principal de su club de rol."
+                    ]
+                }
+            ],
+            verdictQuestion: "¿Cuál es el mayor peligro para este perfil?",
+            hypA: "Obsesionarse con el dinero y olvidarse de disfrutar de su pareja y sus amigos.",
+            hypB: "Ninguno: tiene una vida equilibrada, pareja estable y sus propias aficiones."
+        },
+        {
+            id: "03",
+            tabTitle: "Expediente #03",
+            shortSub: "El camaleón de los treinta",
+            codename: "Expediente #03: «El camaleón de los treinta»",
+            cluesLabel: "🔍 Pruebas halladas",
+            clues: [
+                "DNI con fecha de nacimiento de hace 29 años y recibos de un piso compartido con tres estudiantes.",
+                "Cero ahorros en la cuenta, pero chaquetas negras de diseñador compradas a plazos.",
+                "Historial de búsqueda lleno de ofertas de trabajo en otros países: «cómo empezar de cero en Berlín».",
+                "Mensajes en WhatsApp rechazando ir a la tercera boda de amigos este mes: «Ya no tenemos nada en común»."
+            ],
+            rows: [
+                {
+                    label: "1. Edad y bolsillo:",
+                    parts: [
+                        "",
+                        { options: ["Ronda", "Pertenece"], ans: "Ronda" },
+                        " los treinta años, tiene un nivel adquisitivo ",
+                        { options: ["bajo", "alto"], ans: "bajo" },
+                        ", pero suele ir ",
+                        { options: ["de negro y de marca", "con uniforme"], ans: "de negro y de marca" },
+                        "."
+                    ]
+                },
+                {
+                    label: "2. Círculo social:",
+                    parts: [
+                        "Ya no ",
+                        { options: ["se identifica con", "se enamora a"], ans: "se identifica con" },
+                        " sus amigos de siempre porque ellos han formado una familia y ya no tienen ",
+                        { options: ["intereses parecidos", "buena pareja"], ans: "intereses parecidos" },
+                        "."
+                    ]
+                },
+                {
+                    label: "3. Actitud:",
+                    parts: [
+                        "Le da muchas vueltas ",
+                        { options: ["a", "por"], ans: "a" },
+                        " marcharse fuera porque no ",
+                        { options: ["se siente a gusto", "se queda viudo"], ans: "se siente a gusto" },
+                        " con su rutina actual."
+                    ]
+                },
+                {
+                    label: "4. Conciencia del problema:",
+                    parts: [
+                        "",
+                        { options: ["Se ha dado cuenta de", "Se ha acostumbrado en"], ans: "Se ha dado cuenta de" },
+                        " que aparentar un estatus que no tiene es absurdo y ",
+                        { options: ["tiene ganas de", "tiene envidia a"], ans: "tiene ganas de" },
+                        " cambiar de aires."
+                    ]
+                },
+                {
+                    label: "5. Consecuencia:",
+                    parts: [
+                        "Cuando anunció que se iba a Berlín, su familia ",
+                        { options: ["se quedó", "se convirtió"], ans: "se quedó" },
+                        " de piedra."
+                    ]
+                }
+            ],
+            verdictQuestion: "¿Irse a Berlín solucionará su crisis de los treinta?",
+            hypA: "Sí, cambiar de entorno le ayudará a adaptarse a una vida más auténtica.",
+            hypB: "No, si no cambia de mentalidad, tendrá la misma dificultad para sentirse a gusto allí."
+        }
+    ];
+
+    let activeCaseIdx = 0;
+    let soundEnabled = true;
+
+    // Хранилище состояния для каждого из 3 досье
+    let caseStates = expedientes.map(exp => ({
+        selections: {},          // ключ "r_p" -> выбранное значение
+        optionOrder: {},         // перемешанный порядок для каждого селекта
+        verifiedClosed: false,   // закрыто ли дело
+        votes: { 1: null, 2: null }
+    }));
+
+    function shuffleArray(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+    }
+
+    function prepareShuffledOrders() {
+        expedientes.forEach((exp, cIdx) => {
+            exp.rows.forEach((row, rIdx) => {
+                row.parts.forEach((part, pIdx) => {
+                    if (typeof part === "object") {
+                        const key = `${rIdx}_${pIdx}`;
+                        caseStates[cIdx].optionOrder[key] = shuffleArray(part.options);
+                    }
+                });
+            });
+        });
+    }
+
+    function initTheme() {
+        try {
+            const saved = localStorage.getItem(THEME_KEY);
+            if (saved === "light" || saved === "dark") {
+                document.documentElement.setAttribute("data-theme", saved);
+            } else {
+                // По умолчанию Dark Mode (#191919) согласно заданию
+                document.documentElement.setAttribute("data-theme", "dark");
+            }
+        } catch (e) {
+            document.documentElement.setAttribute("data-theme", "dark");
+        }
+    }
+
+    function toggleTheme() {
+        const root = document.documentElement;
+        const curr = root.getAttribute("data-theme") || "dark";
+        const next = curr === "dark" ? "light" : "dark";
+        root.setAttribute("data-theme", next);
+        try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+    }
+
+    function toggleSound() {
+        soundEnabled = !soundEnabled;
+        document.getElementById("sound-btn").textContent = soundEnabled ? "🔊 Sonido: ON" : "🔇 Sonido: OFF";
+    }
+
+    // Синтез короткого звука штампа / успешной верификации через Web Audio API (без внешних файлов!)
+    function playStampSound(isSuccess) {
+        if (!soundEnabled) return;
+        try {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return;
+            const ctx = new AudioCtx();
+
+            if (isSuccess) {
+                const notes = [523.25, 659.25, 783.99];
+                notes.forEach((freq, i) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = "triangle";
+                    osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.08);
+                    gain.gain.setValueAtTime(0.12, ctx.currentTime + i * 0.08);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.08 + 0.22);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(ctx.currentTime + i * 0.08);
+                    osc.stop(ctx.currentTime + i * 0.08 + 0.24);
+                });
+            } else {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = "sawtooth";
+                osc.frequency.setValueAtTime(180, ctx.currentTime);
+                osc.frequency.linearRampToValueAtTime(130, ctx.currentTime + 0.18);
+                gain.gain.setValueAtTime(0.08, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.2);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.21);
+            }
+        } catch (e) {}
+    }
+
+    function renderTabs() {
+        const row = document.getElementById("tabs-row");
+        row.innerHTML = "";
+        let closedCount = 0;
+
+        expedientes.forEach((exp, idx) => {
+            const st = caseStates[idx];
+            if (st.verifiedClosed) closedCount++;
+
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "tab-btn" + (idx === activeCaseIdx ? " active" : "");
+            btn.innerHTML = `
+                <div>
+                    <span class="tab-code">${exp.tabTitle}</span>
+                    <span class="tab-name">${exp.shortSub}</span>
+                </div>
+                <span class="tab-state ${st.verifiedClosed ? "solved" : ""}">
+                    ${st.verifiedClosed ? "✅ CERRADO" : "⏳ ABIERTO"}
+                </span>
+            `;
+            btn.addEventListener("click", () => {
+                activeCaseIdx = idx;
+                renderAll();
+            });
+            row.appendChild(btn);
+        });
+
+        document.getElementById("cases-counter").textContent = `Casos cerrados: ${closedCount} / ${expedientes.length}`;
+    }
+
+    function renderDossier() {
+        const exp = expedientes[activeCaseIdx];
+        const st = caseStates[activeCaseIdx];
+
+        document.getElementById("ev-kicker").textContent = exp.cluesLabel;
+        document.getElementById("ev-code").textContent = `EXP #${exp.id}`;
+        document.getElementById("case-codename").textContent = exp.codename;
+
+        // Улики
+        const clueList = document.getElementById("clue-list");
+        clueList.innerHTML = "";
+        exp.clues.forEach((cText, i) => {
+            const li = document.createElement("li");
+            li.className = "clue-item";
+            li.innerHTML = `<span class="clue-num">0${i + 1}</span><span>${cText}</span>`;
+            clueList.appendChild(li);
+        });
+
+        // Штамп
+        const stamp = document.getElementById("stamp-badge");
+        stamp.classList.toggle("show", st.verifiedClosed);
+
+        // Строки реконструкции профиля
+        const rowsWrap = document.getElementById("profile-rows");
+        rowsWrap.innerHTML = "";
+        let totalSelects = 0;
+        let filledSelects = 0;
+
+        exp.rows.forEach((rowObj, rIdx) => {
+            const rowDiv = document.createElement("div");
+            rowDiv.className = "profile-row";
+            if (st.verifiedClosed) rowDiv.classList.add("row-ok");
+            rowDiv.dataset.rowIdx = rIdx;
+
+            const labelSpan = document.createElement("span");
+            labelSpan.className = "row-label";
+            labelSpan.textContent = rowObj.label + " ";
+            rowDiv.appendChild(labelSpan);
+
+            rowObj.parts.forEach((part, pIdx) => {
+                if (typeof part === "string") {
+                    if (part) rowDiv.appendChild(document.createTextNode(part));
+                } else {
+                    totalSelects++;
+                    const key = `${rIdx}_${pIdx}`;
+                    const sel = document.createElement("select");
+                    sel.className = "dossier-select";
+                    sel.dataset.key = key;
+                    sel.dataset.ans = part.ans;
+
+                    const defOpt = document.createElement("option");
+                    defOpt.value = "";
+                    defOpt.textContent = "— seleccionar —";
+                    sel.appendChild(defOpt);
+
+                    const orderedOpts = st.optionOrder[key] || part.options;
+                    orderedOpts.forEach(optVal => {
+                        const o = document.createElement("option");
+                        o.value = optVal;
+                        o.textContent = optVal;
+                        sel.appendChild(o);
+                    });
+
+                    if (st.selections[key]) {
+                        sel.value = st.selections[key];
+                        filledSelects++;
+                    }
+
+                    if (st.verifiedClosed) {
+                        sel.classList.add("is-correct");
+                        sel.disabled = true;
+                    }
+
+                    sel.addEventListener("change", () => {
+                        st.selections[key] = sel.value;
+                        sel.classList.remove("is-correct", "is-wrong");
+                        rowDiv.classList.remove("row-ok", "row-err");
+                        updateProgressMeter();
+                    });
+
+                    rowDiv.appendChild(sel);
+                }
+            });
+
+            rowsWrap.appendChild(rowDiv);
+        });
+
+        updateProgressMeter(totalSelects, filledSelects);
+
+        const msgEl = document.getElementById("verify-msg");
+        if (st.verifiedClosed) {
+            msgEl.className = "verify-msg ok";
+            msgEl.textContent = "✅ Perfil verificado al 100 %. Emitid vuestro veredicto abajo.";
+        } else {
+            msgEl.className = "verify-msg";
+            msgEl.textContent = "Analiza las pruebas de la izquierda y completa las 5 líneas.";
+        }
+
+        renderVerdictSection();
+    }
+
+    function updateProgressMeter() {
+        const exp = expedientes[activeCaseIdx];
+        const st = caseStates[activeCaseIdx];
+        let total = 0;
+        let filled = 0;
+
+        exp.rows.forEach((r, rIdx) => {
+            r.parts.forEach((p, pIdx) => {
+                if (typeof p === "object") {
+                    total++;
+                    if (st.selections[`${rIdx}_${pIdx}`]) filled++;
+                }
+            });
+        });
+
+        document.getElementById("filled-label").textContent = `${filled} / ${total} datos`;
+        const pct = total > 0 ? Math.round((filled / total) * 100) : 0;
+        const bar = document.getElementById("mini-bar-fill");
+        bar.style.width = `${pct}%`;
+        bar.classList.toggle("complete", st.verifiedClosed);
+    }
+
+    function verifyProfile() {
+        const st = caseStates[activeCaseIdx];
+        if (st.verifiedClosed) return;
+
+        const rowEls = document.querySelectorAll("#profile-rows .profile-row");
+        let allRowsCorrect = true;
+        let missingAny = false;
+
+        rowEls.forEach(rowDiv => {
+            const selects = rowDiv.querySelectorAll("select.dossier-select");
+            let rowOk = true;
+
+            selects.forEach(sel => {
+                sel.classList.remove("is-correct", "is-wrong");
+                if (!sel.value) {
+                    missingAny = true;
+                    rowOk = false;
+                    void sel.offsetWidth;
+                    sel.classList.add("is-wrong");
+                } else if (sel.value === sel.dataset.ans) {
+                    sel.classList.add("is-correct");
+                } else {
+                    rowOk = false;
+                    void sel.offsetWidth;
+                    sel.classList.add("is-wrong");
+                }
+            });
+
+            rowDiv.classList.remove("row-ok", "row-err");
+            rowDiv.classList.add(rowOk ? "row-ok" : "row-err");
+            if (!rowOk) allRowsCorrect = false;
+        });
+
+        const msgEl = document.getElementById("verify-msg");
+
+        if (allRowsCorrect) {
+            st.verifiedClosed = true;
+            playStampSound(true);
+
+            document.querySelectorAll("#profile-rows select.dossier-select").forEach(s => {
+                s.disabled = true;
+            });
+
+            const stamp = document.getElementById("stamp-badge");
+            stamp.classList.remove("show");
+            void stamp.offsetWidth;
+            stamp.classList.add("show");
+
+            msgEl.className = "verify-msg ok";
+            msgEl.textContent = "✅ ¡CASO CERRADO! Las 5 líneas del perfil coinciden con las pruebas.";
+
+            updateProgressMeter();
+            renderTabs();
+            renderVerdictSection();
+
+            setTimeout(() => {
+                document.getElementById("verdict-drawer").scrollIntoView({ behavior: "smooth", block: "nearest" });
+            }, 180);
+        } else {
+            playStampSound(false);
+            msgEl.className = "verify-msg err";
+            msgEl.textContent = missingAny
+                ? "⚠️ Faltan desplegables por completar o hay datos erróneos (marcados en rojo)."
+                : "❌ Hay contradicciones con las pruebas halladas. Revisa los campos en rojo.";
+        }
+    }
+
+    function renderVerdictSection() {
+        const exp = expedientes[activeCaseIdx];
+        const st = caseStates[activeCaseIdx];
+        const drawer = document.getElementById("verdict-drawer");
+
+        if (!st.verifiedClosed) {
+            drawer.classList.remove("show");
+            return;
+        }
+
+        drawer.classList.add("show");
+        document.getElementById("verdict-question").textContent = exp.verdictQuestion;
+        document.getElementById("hyp-text-A").textContent = exp.hypA;
+        document.getElementById("hyp-text-B").textContent = exp.hypB;
+
+        const p1A = document.getElementById("vote-p1-A");
+        const p1B = document.getElementById("vote-p1-B");
+        const p2A = document.getElementById("vote-p2-A");
+        const p2B = document.getElementById("vote-p2-B");
+
+        p1A.className = "vote-btn" + (st.votes[1] === "A" ? " voted-p1" : "");
+        p1B.className = "vote-btn" + (st.votes[1] === "B" ? " voted-p1" : "");
+        p2A.className = "vote-btn" + (st.votes[2] === "A" ? " voted-p2" : "");
+        p2B.className = "vote-btn" + (st.votes[2] === "B" ? " voted-p2" : "");
+
+        const promptBox = document.getElementById("debate-prompt");
+        const v1 = st.votes[1];
+        const v2 = st.votes[2];
+
+        if (v1 && v2) {
+            promptBox.classList.add("show");
+            if (v1 === v2) {
+                promptBox.innerHTML = `🤝 <strong>¡Unanimidad policial!</strong> Ambos detectives coinciden en la <strong>Hipótesis ${v1}</strong>. Añadid un argumento extra cada uno usando expresiones del perfil.`;
+            } else {
+                promptBox.innerHTML = `⚡ <strong>¡Discrepancia en la unidad!</strong> Jugador 1 defiende la <strong>Hipótesis ${v1}</strong> y Jugador 2 la <strong>Hipótesis ${v2}</strong>. Tienen 30 segundos para intentar convencer al compañero.`;
+            }
+        } else if (v1 || v2) {
+            promptBox.classList.add("show");
+            const missing = v1 ? "Jugador 2" : "Jugador 1";
+            promptBox.innerHTML = `🎙️ Falta el voto de <strong>${missing}</strong> para cerrar el acta del caso.`;
+        } else {
+            promptBox.classList.remove("show");
+            promptBox.innerHTML = "";
+        }
+    }
+
+    function castVote(playerNum, hypLetter) {
+        const st = caseStates[activeCaseIdx];
+        st.votes[playerNum] = hypLetter;
+        renderVerdictSection();
+    }
+
+    function resetCurrentOrAll() {
+        caseStates = expedientes.map(() => ({
+            selections: {},
+            optionOrder: {},
+            verifiedClosed: false,
+            votes: { 1: null, 2: null }
+        }));
+        prepareShuffledOrders();
+        activeCaseIdx = 0;
+        renderAll();
+    }
+
+    function renderAll() {
+        renderTabs();
+        renderDossier();
+    }
+
+    initTheme();
+    prepareShuffledOrders();
+    renderAll();
+</script>
+
+</body>
+</html>
