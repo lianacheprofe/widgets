@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Destino: ¿Qué será de Marcos?</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* СВЕТЛАЯ ТЕМА ПО УМОЛЧАНИЮ (совместима со светлым Notion) */
+        :root {
+            --bg-main: #ffffff;
+            --bg-callout: #f4eee0;
+            --border-callout: #e2d5bc;
+            --bg-card: #f9f8f5;
+            --bg-card-hover: #f2efe9;
+            --border-card: #e5e0d5;
+            --bg-option: #ffffff;
+            --bg-option-hover: #f7f3eb;
+            --text-main: #37352f;
+            --text-muted: #787774;
+            --accent: #9a6700;
+            --accent-bg: rgba(154, 103, 0, 0.1);
+            --select-bg: #ffffff;
+            --select-border: #cbbba0;
+            --bar-track: #e6e2d8;
+            --speech-bg: #eef4f0;
+            --speech-border: #c5d9cc;
+            --speech-accent: #1f6f43;
+            --success: #15803d;
+            --success-bg: rgba(21, 128, 61, 0.12);
+            --error: #dc2626;
+            --error-bg: rgba(220, 38, 38, 0.1);
+            --stat-money: #d97706;
+            --stat-indep: #0284c7;
+            --stat-love: #e11d48;
+            --stat-sanity: #7c3aed;
+            --font-notion: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        /* ТЕМНАЯ ТЕМА АВТОМАТИЧЕСКИ (совместима с темным Notion) */
+        @media (prefers-color-scheme: dark) {
+            :root:not([data-theme="light"]) {
+                --bg-main: #191919;
+                --bg-callout: #3b3322;
+                --border-callout: #544830;
+                --bg-card: #22211e;
+                --bg-card-hover: #2a2824;
+                --border-card: #36332c;
+                --bg-option: #1d2b22;
+                --bg-option-hover: #24372b;
+                --text-main: #e6e6e4;
+                --text-muted: #9b9a97;
+                --accent: #d4a853;
+                --accent-bg: rgba(212, 168, 83, 0.15);
+                --select-bg: rgba(0, 0, 0, 0.4);
+                --select-border: #5c5038;
+                --bar-track: #33312c;
+                --speech-bg: #1e2e24;
+                --speech-border: #2f4738;
+                --speech-accent: #6ee7b7;
+                --success: #4ade80;
+                --success-bg: rgba(74, 222, 128, 0.14);
+                --error: #f87171;
+                --error-bg: rgba(248, 113, 113, 0.14);
+                --stat-money: #fbbf24;
+                --stat-indep: #38bdf8;
+                --stat-love: #fb7185;
+                --stat-sanity: #a78bfa;
+            }
+        }
+
+        /* ПРИНУДИТЕЛЬНАЯ ТЕМНАЯ ТЕМА ПО КНОПКЕ */
+        :root[data-theme="dark"] {
+            --bg-main: #191919;
+            --bg-callout: #3b3322;
+            --border-callout: #544830;
+            --bg-card: #22211e;
+            --bg-card-hover: #2a2824;
+            --border-card: #36332c;
+            --bg-option: #1d2b22;
+            --bg-option-hover: #24372b;
+            --text-main: #e6e6e4;
+            --text-muted: #9b9a97;
+            --accent: #d4a853;
+            --accent-bg: rgba(212, 168, 83, 0.15);
+            --select-bg: rgba(0, 0, 0, 0.4);
+            --select-border: #5c5038;
+            --bar-track: #33312c;
+            --speech-bg: #1e2e24;
+            --speech-border: #2f4738;
+            --speech-accent: #6ee7b7;
+            --success: #4ade80;
+            --success-bg: rgba(74, 222, 128, 0.14);
+            --error: #f87171;
+            --error-bg: rgba(248, 113, 113, 0.14);
+            --stat-money: #fbbf24;
+            --stat-indep: #38bdf8;
+            --stat-love: #fb7185;
+            --stat-sanity: #a78bfa;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-notion);
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            line-height: 1.6;
+            margin: 0;
+            padding: 12px 14px 20px;
+            transition: background-color 0.25s, color 0.25s;
+        }
+
+        .container {
+            max-width: 880px;
+            margin: 0 auto;
+        }
+
+        /* ШАПКА RPG */
+        .header-callout {
+            background-color: var(--bg-callout);
+            border: 1px solid var(--border-callout);
+            border-radius: 10px;
+            padding: 12px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .hero-avatar {
+            font-size: 1.55em;
+            line-height: 1;
+        }
+
+        .header-title {
+            font-weight: 700;
+            font-size: 1.02em;
+            color: var(--text-main);
+        }
+
+        .hero-badge {
+            font-size: 0.8em;
+            font-weight: 600;
+            color: var(--accent);
+            background-color: var(--select-bg);
+            border: 1px solid var(--border-callout);
+            padding: 2px 9px;
+            border-radius: 20px;
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .step-pill {
+            background-color: var(--select-bg);
+            color: var(--accent);
+            font-weight: 700;
+            font-size: 0.84em;
+            padding: 4px 11px;
+            border-radius: 20px;
+            border: 1px solid var(--border-callout);
+        }
+
+        .icon-btn {
+            background-color: var(--select-bg);
+            color: var(--text-main);
+            border: 1px solid var(--border-callout);
+            border-radius: 6px;
+            padding: 4px 10px;
+            font-family: inherit;
+            font-size: 0.82em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .icon-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* ПАНЕЛЬ ХАРАКТЕРИСТИК (4 ШКАЛЫ) */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .stat-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-card);
+            border-radius: 8px;
+            padding: 10px 12px;
+            position: relative;
+        }
+
+        .stat-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.84em;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .stat-val-wrap {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .stat-val {
+            font-weight: 800;
+            font-size: 1.05em;
+        }
+
+        .delta-tag {
+            font-size: 0.78em;
+            font-weight: 700;
+            padding: 1px 5px;
+            border-radius: 4px;
+            opacity: 0;
+            transform: translateY(3px);
+            transition: opacity 0.25s, transform 0.25s;
+        }
+
+        .delta-tag.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .delta-pos {
+            color: var(--success);
+            background-color: var(--success-bg);
+        }
+
+        .delta-neg {
+            color: var(--error);
+            background-color: var(--error-bg);
+        }
+
+        .bar-bg {
+            width: 100%;
+            height: 7px;
+            background-color: var(--bar-track);
+            border-radius: 99px;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            border-radius: 99px;
+            transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .fill-money { background-color: var(--stat-money); }
+        .fill-indep { background-color: var(--stat-indep); }
+        .fill-love { background-color: var(--stat-love); }
+        .fill-sanity { background-color: var(--stat-sanity); }
+
+        /* ДОРОЖКА ПРОГРЕССА ШАГОВ */
+        .step-dots {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 14px;
+        }
+
+        .step-dot {
+            flex: 1;
+            height: 5px;
+            border-radius: 99px;
+            background-color: var(--bar-track);
+            transition: background-color 0.3s;
+        }
+
+        .step-dot.done {
+            background-color: var(--success);
+        }
+
+        .step-dot.current {
+            background-color: var(--accent);
+        }
+
+        /* КАРТОЧКА РАУНДА */
+        .story-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-card);
+            border-radius: 10px;
+            padding: 18px 20px;
+            margin-bottom: 14px;
+        }
+
+        .step-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 12px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border-card);
+        }
+
+        .step-title {
+            font-weight: 700;
+            font-size: 1.08em;
+            color: var(--accent);
+        }
+
+        .gaps-status {
+            font-size: 0.82em;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .gaps-status.unlocked {
+            color: var(--success);
+        }
+
+        .story-text {
+            font-size: 0.98em;
+            line-height: 2.25;
+            color: var(--text-main);
+        }
+
+        /* ВЫПАДАЮЩИЕ СПИСКИ В ТЕКСТЕ */
+        select.inline-select {
+            appearance: none;
+            -webkit-appearance: none;
+            background-color: var(--select-bg);
+            color: var(--text-main);
+            border: 1.5px solid var(--select-border);
+            border-radius: 6px;
+            padding: 3px 26px 3px 10px;
+            font-family: inherit;
+            font-size: 0.93em;
+            font-weight: 600;
+            cursor: pointer;
+            outline: none;
+            transition: border-color 0.2s, background-color 0.2s, color 0.2s;
+            margin: 0 2px;
+            background-image: linear-gradient(45deg, transparent 50%, var(--accent) 50%),
+                              linear-gradient(135deg, var(--accent) 50%, transparent 50%);
+            background-position: calc(100% - 13px) 52%, calc(100% - 8px) 52%;
+            background-size: 5px 5px, 5px 5px;
+            background-repeat: no-repeat;
+        }
+
+        select.inline-select:focus {
+            border-color: var(--accent);
+        }
+
+        select.inline-select.is-correct {
+            border-color: var(--success);
+            background-color: var(--success-bg);
+            color: var(--success);
+        }
+
+        select.inline-select.is-wrong {
+            border-color: var(--error);
+            background-color: var(--error-bg);
+            color: var(--error);
+            animation: shake 0.3s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-4px); }
+            75% { transform: translateX(4px); }
+        }
+
+        /* БЛОК РЕШЕНИЙ A / B */
+        .decisions-section {
+            margin-top: 14px;
+        }
+
+        .lock-banner {
+            font-size: 0.86em;
+            color: var(--text-muted);
+            background-color: var(--bg-callout);
+            border: 1px dashed var(--border-callout);
+            border-radius: 8px;
+            padding: 9px 14px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .lock-banner.ready {
+            border-style: solid;
+            border-color: var(--success);
+            background-color: var(--success-bg);
+            color: var(--success);
+            font-weight: 600;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .option-btn {
+            background-color: var(--bg-option);
+            color: var(--text-main);
+            border: 1.5px solid var(--border-card);
+            border-radius: 10px;
+            padding: 14px 16px;
+            text-align: left;
+            font-family: inherit;
+            cursor: pointer;
+            transition: transform 0.15s, border-color 0.2s, background-color 0.2s, opacity 0.2s;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .option-btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+            filter: grayscale(0.35);
+        }
+
+        .option-btn:not(:disabled):hover {
+            background-color: var(--bg-option-hover);
+            border-color: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        .option-btn.chosen {
+            border-color: var(--accent);
+            background-color: var(--accent-bg);
+            box-shadow: 0 0 0 1px var(--accent);
+        }
+
+        .option-btn.dimmed {
+            opacity: 0.5;
+        }
+
+        .opt-label {
+            font-size: 0.78em;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--accent);
+            display: inline-block;
+            margin-bottom: 4px;
+        }
+
+        .opt-desc {
+            font-size: 0.93em;
+            font-weight: 500;
+            line-height: 1.45;
+        }
+
+        .opt-impacts {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            font-size: 0.78em;
+            font-weight: 700;
+        }
+
+        .impact-pill {
+            padding: 2px 7px;
+            border-radius: 12px;
+            background-color: var(--select-bg);
+            border: 1px solid var(--border-card);
+            color: var(--text-muted);
+        }
+
+        /* ПЛАШКА ДЛЯ УСТНОГО АРГУМЕНТА */
+        .argument-box {
+            display: none;
+            margin-top: 14px;
+            background-color: var(--speech-bg);
+            border: 1px solid var(--speech-border);
+            border-left: 4px solid var(--speech-accent);
+            border-radius: 8px;
+            padding: 12px 16px;
+            animation: fadeIn 0.25s ease;
+        }
+
+        .argument-box.show {
+            display: block;
+        }
+
+        .arg-title {
+            font-size: 0.82em;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--speech-accent);
+            margin-bottom: 4px;
+        }
+
+        .arg-text {
+            font-size: 0.94em;
+            font-style: italic;
+            color: var(--text-main);
+        }
+
+        .arg-highlight {
+            font-weight: 700;
+            color: var(--accent);
+            font-style: normal;
+        }
+
+        .next-wrap {
+            display: none;
+            margin-top: 14px;
+            justify-content: flex-end;
+        }
+
+        .next-wrap.show {
+            display: flex;
+            animation: fadeIn 0.2s ease;
+        }
+
+        .next-btn {
+            background-color: var(--accent);
+            color: #191919;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 20px;
+            font-family: inherit;
+            font-size: 0.92em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: opacity 0.2s, transform 0.15s;
+        }
+
+        :root:not([data-theme="dark"]) .next-btn {
+            color: #ffffff;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root:not([data-theme="light"]) .next-btn {
+                color: #191919;
+            }
+        }
+
+        .next-btn:hover {
+            opacity: 0.92;
+            transform: translateY(-1px);
+        }
+
+        /* ФИНАЛЬНЫЙ ЭКРАН */
+        .ending-screen {
+            display: none;
+            background-color: var(--bg-card);
+            border: 1.5px solid var(--accent);
+            border-radius: 12px;
+            padding: 26px 24px;
+            text-align: center;
+            animation: fadeIn 0.35s ease;
+        }
+
+        .ending-screen.show {
+            display: block;
+        }
+
+        .ending-icon {
+            font-size: 3em;
+            line-height: 1.1;
+            margin-bottom: 8px;
+        }
+
+        .ending-kicker {
+            font-size: 0.8em;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-muted);
+        }
+
+        .ending-title {
+            font-size: 1.65em;
+            font-weight: 800;
+            color: var(--accent);
+            margin: 6px 0 12px;
+        }
+
+        .ending-desc {
+            font-size: 1.02em;
+            max-width: 640px;
+            margin: 0 auto 20px;
+            line-height: 1.65;
+        }
+
+        .history-box {
+            text-align: left;
+            background-color: var(--bg-callout);
+            border: 1px solid var(--border-callout);
+            border-radius: 8px;
+            padding: 14px 18px;
+            margin-bottom: 18px;
+            font-size: 0.88em;
+        }
+
+        .history-title {
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 8px;
+        }
+
+        .history-list {
+            margin: 0;
+            padding-left: 18px;
+        }
+
+        .history-list li {
+            margin-bottom: 5px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 680px) {
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .options-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- ШАПКА -->
+    <div class="header-callout">
+        <div class="header-left">
+            <span class="hero-avatar">🧑‍💻</span>
+            <div>
+                <div class="header-title">Simulador de Destino: ¿Qué será de Marcos?</div>
+            </div>
+            <span class="hero-badge" id="hero-age">Marcos, 31 años</span>
+        </div>
+        <div class="header-controls">
+            <span class="step-pill" id="step-indicator">Paso 1 / 6</span>
+            <button type="button" class="icon-btn" onclick="togglePreviewImpacts()" id="impact-toggle" title="Mostrar u ocultar puntos antes de decidir">
+                🎲 Efectos
+            </button>
+            <button type="button" class="icon-btn" onclick="toggleTheme()" title="Cambiar modo claro / oscuro">
+                🌓 Tema
+            </button>
+        </div>
+    </div>
+
+    <!-- 4 ШКАЛЫ ПЕРСОНАЖА -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-top">
+                <span>💰 Dinero</span>
+                <span class="stat-val-wrap">
+                    <span class="delta-tag" id="delta-dinero"></span>
+                    <span class="stat-val" id="val-dinero">50</span>
+                </span>
+            </div>
+            <div class="bar-bg"><div class="bar-fill fill-money" id="bar-dinero" style="width: 50%;"></div></div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <span>🗽 Independencia</span>
+                <span class="stat-val-wrap">
+                    <span class="delta-tag" id="delta-independencia"></span>
+                    <span class="stat-val" id="val-independencia">50</span>
+                </span>
+            </div>
+            <div class="bar-bg"><div class="bar-fill fill-indep" id="bar-independencia" style="width: 50%;"></div></div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <span>❤️ Amor</span>
+                <span class="stat-val-wrap">
+                    <span class="delta-tag" id="delta-amor"></span>
+                    <span class="stat-val" id="val-amor">50</span>
+                </span>
+            </div>
+            <div class="bar-bg"><div class="bar-fill fill-love" id="bar-amor" style="width: 50%;"></div></div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <span>🧠 Cordura</span>
+                <span class="stat-val-wrap">
+                    <span class="delta-tag" id="delta-cordura"></span>
+                    <span class="stat-val" id="val-cordura">50</span>
+                </span>
+            </div>
+            <div class="bar-bg"><div class="bar-fill fill-sanity" id="bar-cordura" style="width: 50%;"></div></div>
+        </div>
+    </div>
+
+    <!-- ПОЛОСКА РАУНДОВ -->
+    <div class="step-dots" id="step-dots"></div>
+
+    <!-- ИГРОВАЯ ЗОНА РАУНДА -->
+    <div id="game-view">
+        <div class="story-card">
+            <div class="step-header">
+                <div class="step-title" id="step-title">Paso 1: Crisis en la oficina</div>
+                <div class="gaps-status" id="gaps-status">Huecos correctos: 0 / 5</div>
+            </div>
+            <div class="story-text" id="story-text"></div>
+        </div>
+
+        <div class="decisions-section">
+            <div class="lock-banner" id="lock-banner">
+                🔒 Elige las palabras correctas en el texto para desbloquear las decisiones A y B.
+            </div>
+
+            <!-- Плашка устного аргумента -->
+            <div class="argument-box" id="argument-box">
+                <div class="arg-title">💬 Tu argumento (Base para hablar)</div>
+                <div class="arg-text" id="argument-text"></div>
+            </div>
+
+            <div class="options-grid" style="margin-top: 12px;">
+                <button type="button" class="option-btn" id="btn-opt-A" onclick="chooseOption('A')" disabled>
+                    <div>
+                        <span class="opt-label">Opción A</span>
+                        <div class="opt-desc" id="desc-opt-A"></div>
+                    </div>
+                    <div class="opt-impacts" id="impacts-opt-A"></div>
+                </button>
+
+                <button type="button" class="option-btn" id="btn-opt-B" onclick="chooseOption('B')" disabled>
+                    <div>
+                        <span class="opt-label">Opción B</span>
+                        <div class="opt-desc" id="desc-opt-B"></div>
+                    </div>
+                    <div class="opt-impacts" id="impacts-opt-B"></div>
+                </button>
+            </div>
+
+            <div class="next-wrap" id="next-wrap">
+                <button type="button" class="next-btn" id="next-btn" onclick="goNextStep()">
+                    Siguiente paso &rarr;
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ФИНАЛЬНЫЙ ЭКРАН -->
+    <div class="ending-screen" id="ending-view">
+        <div class="ending-icon" id="ending-icon">🏆</div>
+        <div class="ending-kicker" id="ending-kicker">Destino final de Marcos a los 35 años</div>
+        <div class="ending-title" id="ending-title"></div>
+        <p class="ending-desc" id="ending-desc"></p>
+
+        <div class="history-box">
+            <div class="history-title">📜 Resumen de tus decisiones:</div>
+            <ol class="history-list" id="history-list"></ol>
+        </div>
+
+        <button type="button" class="next-btn" onclick="restartGame()">
+            ↺ Jugar de nuevo y probar otro destino
+        </button>
+    </div>
+</div>
+
+<script>
+    const THEME_KEY = "simulador_marcos_theme";
+
+    const stepsData = [
+        {
+            num: 1,
+            age: 31,
+            title: "Paso 1: Crisis en la oficina",
+            segments: [
+                "Marcos ",
+                { options: ["ronda", "pertenece", "viste"], ans: "ronda" },
+                " los treinta años, ",
+                { options: ["tiene", "pertenece", "suele"], ans: "tiene" },
+                " un nivel adquisitivo alto y siempre viste ",
+                { options: ["de marca", "holgada", "soltero"], ans: "de marca" },
+                ". Sin embargo, últimamente le da muchas vueltas ",
+                { options: ["a", "de", "en"], ans: "a" },
+                " su futuro: con tanto estrés ",
+                { options: ["se ha vuelto", "se ha hecho", "se ha convertido"], ans: "se ha vuelto" },
+                " una persona irritable y amargada."
+            ],
+            optA: {
+                text: "Renunciar a su puesto directivo y buscar algo tranquilo.",
+                deltas: { dinero: -25, independencia: 20, amor: 0, cordura: 20 }
+            },
+            optB: {
+                text: "Adaptarse a la presión para no perder su estatus de clase alta.",
+                deltas: { dinero: 20, independencia: -15, amor: -10, cordura: -20 }
+            },
+            argBase: "«Yo elegiría la [A / B], porque si no cambia nada ahora, luego se va a arrepentir de... / porque es difícil renunciar a un buen sueldo».",
+            argA: "«Yo elegiría la <span class='arg-highlight'>Opción A</span>, porque si no cambia nada ahora, luego se va a arrepentir de haber perdido su salud mental...»",
+            argB: "«Yo elegiría la <span class='arg-highlight'>Opción B</span>, porque hoy en día es muy difícil renunciar a un buen sueldo»."
+        },
+        {
+            num: 2,
+            age: 32,
+            title: "Paso 2: Cambio de estilo y aficiones",
+            segments: [
+                "Buscando aire fresco, Marcos ",
+                { options: ["se aficiona a", "disfruta a", "piensa de"], ans: "se aficiona a" },
+                " los videojuegos retro y al cine indie. Empieza a vestir ",
+                { options: ["con ropa holgada", "de hecho", "a gusto"], ans: "con ropa holgada" },
+                " y ",
+                { options: ["se identifica con", "pertenece a", "tiene ganas a"], ans: "se identifica con" },
+                " gente mucho más alternativa. Sus antiguos amigos pijos ",
+                { options: ["se quedan", "se hacen", "se vuelven"], ans: "se quedan" },
+                " muy sorprendidos al verlo."
+            ],
+            optA: {
+                text: "Pasar de las críticas, disfrutar de su nueva etapa y hacer nuevos amigos.",
+                deltas: { dinero: -5, independencia: 15, amor: 10, cordura: 15 }
+            },
+            optB: {
+                text: "Ocultar sus nuevas aficiones para seguir perteneciendo a su círculo de siempre.",
+                deltas: { dinero: 5, independencia: -20, amor: -5, cordura: -15 }
+            },
+            argBase: "«Creo que es mejor la [A / B], porque uno tiene que sentirse a gusto con su estilo / porque sus amigos tienen fama de ser muy materialistas».",
+            argA: "«Creo que es mejor la <span class='arg-highlight'>Opción A</span>, porque uno tiene que sentirse a gusto con su propio estilo (y sus amigos tienen fama de ser muy materialistas)».",
+            argB: "«Creo que es mejor la <span class='arg-highlight'>Opción B</span>, porque romper de golpe con tu círculo de toda la vida tampoco es fácil»."
+        },
+        {
+            num: 3,
+            age: 32,
+            title: "Paso 3: Alguien aparece en su vida",
+            segments: [
+                "En un festival de ciencia ficción conoce a Clara. ",
+                { options: ["Comparten", "Pertenecen", "Rondan"], ans: "Comparten" },
+                " muchas pasiones e intereses parecidos y enseguida ",
+                { options: ["se enamora de", "se acostumbra de", "se asocia a"], ans: "se enamora de" },
+                " ella. Todo el mundo dice que ",
+                { options: ["hacen buena pareja", "forman pareja sólida", "están de hecho"], ans: "hacen buena pareja" },
+                ", aunque Marcos lleva años ",
+                { options: ["estando soltero", "siendo viudo", "viviendo en relación"], ans: "estando soltero" },
+                "."
+            ],
+            optA: {
+                text: "Empezar a estar en una relación seria con ella sin darle más vueltas.",
+                deltas: { dinero: -5, independencia: -10, amor: 25, cordura: 10 }
+            },
+            optB: {
+                text: "Seguir soltero y libre porque tiene dificultad para comprometerse.",
+                deltas: { dinero: 5, independencia: 20, amor: -25, cordura: -5 }
+            },
+            argBase: "«Voto por la [A / B]: cuando tienes intereses parecidos es fácil estar en pareja / Marcos va a echar de menos la independencia enseguida».",
+            argA: "«Voto por la <span class='arg-highlight'>Opción A</span>: cuando tienes intereses parecidos es muy fácil estar en pareja».",
+            argB: "«Voto por la <span class='arg-highlight'>Opción B</span>: Marcos lleva mucho tiempo solo y va a echar de menos la independencia enseguida»."
+        },
+        {
+            num: 4,
+            age: 33,
+            title: "Paso 4: El reto de la convivencia",
+            segments: [
+                "Seis meses después, se plantea ",
+                { options: ["vivir en pareja", "hacer pareja", "quedar acompañado"], ans: "vivir en pareja" },
+                " en el piso de ella, en los suburbios. Al principio, Marcos ",
+                { options: ["echa de menos", "tiene envidia", "se olvida"], ans: "echa de menos" },
+                " su espacio personal y no ",
+                { options: ["es consciente de", "está pendiente a", "se da cuenta a"], ans: "es consciente de" },
+                " lo difícil que es acostumbrarse ",
+                { options: ["a", "con", "de"], ans: "a" },
+                " los horarios de otra persona."
+            ],
+            optA: {
+                text: "Poner normas claras en casa para que cada uno conserve su espacio.",
+                deltas: { dinero: 5, independencia: 5, amor: 15, cordura: 10 }
+            },
+            optB: {
+                text: "Volver a vivir solo antes de sufrir una crisis mayor.",
+                deltas: { dinero: -15, independencia: 20, amor: -20, cordura: -5 }
+            },
+            argBase: "«Me quedo con la [A / B], porque vivir con alguien no significa renunciar a todo / porque si se siente inseguro, mejor vivir cada uno en su casa».",
+            argA: "«Me quedo con la <span class='arg-highlight'>Opción A</span>, porque vivir con alguien no significa renunciar a todo tu espacio».",
+            argB: "«Me quedo con la <span class='arg-highlight'>Opción B</span>, porque si se siente agobiado o inseguro, mejor vivir cada uno en su casa»."
+        },
+        {
+            num: 5,
+            age: 34,
+            title: "Paso 5: Un giro profesional radical",
+            segments: [
+                "Un amigo le propone montar un estudio independiente de videojuegos. Marcos siempre ",
+                { options: ["ha tenido ganas de", "ha disfrutado a", "ha pensado con"], ans: "ha tenido ganas de" },
+                " dedicarse ",
+                { options: ["a", "en", "por"], ans: "a" },
+                " algo creativo, así que decide ",
+                { options: ["hacerse", "volverse", "quedarse"], ans: "hacerse" },
+                " desarrollador indie. En solo un año, su primer juego triunfa y Marcos ",
+                { options: ["se convierte en", "se hace en", "se queda"], ans: "se convierte en" },
+                " un referente del sector."
+            ],
+            optA: {
+                text: "Vender el estudio a una multinacional y forrarse de golpe.",
+                deltas: { dinero: 35, independencia: 15, amor: -5, cordura: -10 }
+            },
+            optB: {
+                text: "Mantener el estudio pequeño e independiente con su equipo.",
+                deltas: { dinero: 10, independencia: 5, amor: 10, cordura: 20 }
+            },
+            argBase: "«Sin duda la [A / B]: con ese dinero ya no tiene que estar pendiente de las facturas / si lo vende, se va a arrepentir de perder su proyecto».",
+            argA: "«Sin duda la <span class='arg-highlight'>Opción A</span>: con ese dinero ya no tiene que estar pendiente de las facturas nunca más».",
+            argB: "«Sin duda la <span class='arg-highlight'>Opción B</span>: si lo vende a una multinacional, se va a arrepentir de perder su proyecto»."
+        },
+        {
+            num: 6,
+            age: 35,
+            title: "Paso 6: La gran decisión a los 35",
+            segments: [
+                "Con la vida resuelta, llega un momento clave. Algunos amigos suyos ya han ",
+                { options: ["formado una familia", "hecho una pareja", "sufrido un matrimonio"], ans: "formado una familia" },
+                " y tienen hijos, mientras que otros acaban de ",
+                { options: ["sufrir una ruptura", "quedarse solteros de hecho", "cambiar una crisis"], ans: "sufrir una ruptura" },
+                " dramática. Marcos piensa ",
+                { options: ["en", "a", "de"], ans: "en" },
+                " qué quiere realmente y nota que algunos conocidos incluso ",
+                { options: ["le tienen envidia", "tienen envidia de", "se dan envidia"], ans: "le tienen envidia" },
+                " por su libertad."
+            ],
+            optA: {
+                text: "Consolidar una pareja estable y tranquila lejos del ruido de la ciudad.",
+                deltas: { dinero: 0, independencia: -10, amor: 20, cordura: 15 }
+            },
+            optB: {
+                text: "Comprarse una furgoneta camper y viajar solo por el mundo sin ataduras.",
+                deltas: { dinero: -10, independencia: 25, amor: -20, cordura: 10 }
+            },
+            argBase: "«Para cerrar su historia elijo la [A / B], porque a esa edad apetece sentirse acompañado y a gusto / porque siempre ha disfrutado de ir a su aire».",
+            argA: "«Para cerrar su historia elijo la <span class='arg-highlight'>Opción A</span>, porque a esa edad apetece sentirse acompañado y a gusto».",
+            argB: "«Para cerrar su historia elijo la <span class='arg-highlight'>Opción B</span>, porque siempre ha disfrutado de ir a su aire»."
+        }
+    ];
+
+    let stats = { dinero: 50, independencia: 50, amor: 50, cordura: 50 };
+    let statsBeforeChoice = null;
+    let currentStepIdx = 0;
+    let stepUnlocked = false;
+    let chosenOptionForStep = null;
+    let previewImpacts = false;
+    let decisionHistory = [];
+
+    function initTheme() {
+        try {
+            const saved = localStorage.getItem(THEME_KEY);
+            if (saved === "dark" || saved === "light") {
+                document.documentElement.setAttribute("data-theme", saved);
+            }
+        } catch (e) {}
+    }
+
+    function toggleTheme() {
+        const root = document.documentElement;
+        const current = root.getAttribute("data-theme");
+        const sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const next = !current ? (sysDark ? "light" : "dark") : (current === "dark" ? "light" : "dark");
+        root.setAttribute("data-theme", next);
+        try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+    }
+
+    function togglePreviewImpacts() {
+        previewImpacts = !previewImpacts;
+        const btn = document.getElementById("impact-toggle");
+        btn.textContent = previewImpacts ? "📊 Efectos: ON" : "🎲 Efectos";
+        renderOptionImpacts();
+    }
+
+    function shuffleArray(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+    }
+
+    function clampStat(v) {
+        return Math.max(0, Math.min(100, v));
+    }
+
+    function updateStatsUI(deltas) {
+        const keys = ["dinero", "independencia", "amor", "cordura"];
+        keys.forEach(k => {
+            const val = stats[k];
+            document.getElementById(`val-${k}`).textContent = val;
+            document.getElementById(`bar-${k}`).style.width = `${val}%`;
+
+            const deltaEl = document.getElementById(`delta-${k}`);
+            deltaEl.className = "delta-tag";
+            if (deltas && deltas[k] !== undefined && deltas[k] !== 0) {
+                const d = deltas[k];
+                deltaEl.textContent = d > 0 ? `+${d}` : `${d}`;
+                deltaEl.classList.add("show", d > 0 ? "delta-pos" : "delta-neg");
+            } else {
+                deltaEl.textContent = "";
+            }
+        });
+    }
+
+    function renderStepDots() {
+        const wrap = document.getElementById("step-dots");
+        wrap.innerHTML = "";
+        stepsData.forEach((_, idx) => {
+            const dot = document.createElement("div");
+            dot.className = "step-dot";
+            if (idx < currentStepIdx) dot.classList.add("done");
+            else if (idx === currentStepIdx) dot.classList.add("current");
+            wrap.appendChild(dot);
+        });
+    }
+
+    function formatDeltasHTML(deltas) {
+        const icons = { dinero: "💰", independencia: "🗽", amor: "❤️", cordura: "🧠" };
+        return Object.entries(deltas)
+            .map(([k, v]) => `<span class="impact-pill">${icons[k]} ${v > 0 ? "+" + v : v}</span>`)
+            .join("");
+    }
+
+    function renderOptionImpacts() {
+        const step = stepsData[currentStepIdx];
+        if (!step) return;
+        const showNow = previewImpacts || chosenOptionForStep !== null;
+        document.getElementById("impacts-opt-A").innerHTML = showNow ? formatDeltasHTML(step.optA.deltas) : "";
+        document.getElementById("impacts-opt-B").innerHTML = showNow ? formatDeltasHTML(step.optB.deltas) : "";
+    }
+
+    function renderStep() {
+        const step = stepsData[currentStepIdx];
+        stepUnlocked = false;
+        chosenOptionForStep = null;
+        statsBeforeChoice = { ...stats };
+
+        document.getElementById("game-view").style.display = "block";
+        document.getElementById("ending-view").classList.remove("show");
+
+        document.getElementById("hero-age").textContent = `Marcos, ${step.age} años`;
+        document.getElementById("step-indicator").textContent = `Paso ${step.num} / ${stepsData.length}`;
+        document.getElementById("step-title").textContent = step.title;
+
+        renderStepDots();
+        updateStatsUI(null);
+
+        // Построение текста с выпадающими списками (варианты перемешиваются!)
+        const storyEl = document.getElementById("story-text");
+        storyEl.innerHTML = "";
+        let totalGaps = 0;
+
+        step.segments.forEach((seg) => {
+            if (typeof seg === "string") {
+                storyEl.appendChild(document.createTextNode(seg));
+            } else {
+                totalGaps++;
+                const sel = document.createElement("select");
+                sel.className = "inline-select";
+                sel.dataset.ans = seg.ans;
+
+                const placeholder = document.createElement("option");
+                placeholder.value = "";
+                placeholder.textContent = "— elige —";
+                sel.appendChild(placeholder);
+
+                const mixed = shuffleArray(seg.options);
+                mixed.forEach(optText => {
+                    const opt = document.createElement("option");
+                    opt.value = optText;
+                    opt.textContent = optText;
+                    sel.appendChild(opt);
+                });
+
+                sel.addEventListener("change", () => onSelectChange(sel, totalGaps));
+                storyEl.appendChild(sel);
+            }
+        });
+
+        const statusEl = document.getElementById("gaps-status");
+        statusEl.textContent = `Huecos correctos: 0 / ${totalGaps}`;
+        statusEl.classList.remove("unlocked");
+
+        const lockBanner = document.getElementById("lock-banner");
+        lockBanner.className = "lock-banner";
+        lockBanner.textContent = "🔒 Elige las palabras correctas en el texto para desbloquear las decisiones A y B.";
+
+        const argBox = document.getElementById("argument-box");
+        argBox.classList.remove("show");
+        document.getElementById("argument-text").innerHTML = step.argBase;
+
+        const btnA = document.getElementById("btn-opt-A");
+        const btnB = document.getElementById("btn-opt-B");
+        btnA.disabled = true;
+        btnB.disabled = true;
+        btnA.className = "option-btn";
+        btnB.className = "option-btn";
+
+        document.getElementById("desc-opt-A").textContent = step.optA.text;
+        document.getElementById("desc-opt-B").textContent = step.optB.text;
+        renderOptionImpacts();
+
+        const nextWrap = document.getElementById("next-wrap");
+        nextWrap.classList.remove("show");
+        document.getElementById("next-btn").innerHTML =
+            currentStepIdx === stepsData.length - 1
+                ? "Ver el destino final de Marcos 🏆"
+                : `Continuar al Paso ${step.num + 1} &rarr;`;
+    }
+
+    function onSelectChange(sel, totalGaps) {
+        const val = sel.value;
+        const ans = sel.dataset.ans;
+
+        sel.classList.remove("is-correct", "is-wrong");
+        if (val !== "") {
+            if (val === ans) {
+                sel.classList.add("is-correct");
+            } else {
+                void sel.offsetWidth; // перезапуск анимации shake
+                sel.classList.add("is-wrong");
+            }
+        }
+
+        const allSelects = document.querySelectorAll("#story-text select.inline-select");
+        let correctCount = 0;
+        allSelects.forEach(s => {
+            if (s.value === s.dataset.ans) correctCount++;
+        });
+
+        const statusEl = document.getElementById("gaps-status");
+        statusEl.textContent = `Huecos correctos: ${correctCount} / ${totalGaps}`;
+
+        if (correctCount === totalGaps) {
+            stepUnlocked = true;
+            statusEl.classList.add("unlocked");
+
+            const lockBanner = document.getElementById("lock-banner");
+            lockBanner.className = "lock-banner ready";
+            lockBanner.textContent = "🔓 ¡Texto completado! Comenta tu argumento y haz clic en la Opción A o B:";
+
+            document.getElementById("argument-box").classList.add("show");
+            document.getElementById("btn-opt-A").disabled = false;
+            document.getElementById("btn-opt-B").disabled = false;
+
+            // Фиксируем верные селекты, чтобы случайно не сбить при обсуждении
+            allSelects.forEach(s => { s.disabled = true; });
+        }
+    }
+
+    function chooseOption(letter) {
+        if (!stepUnlocked) return;
+        const step = stepsData[currentStepIdx];
+        const picked = letter === "A" ? step.optA : step.optB;
+
+        // Позволяем передумать между A и B до нажатия кнопки "Continuar", пересчитывая от statsBeforeChoice
+        stats = {
+            dinero: clampStat(statsBeforeChoice.dinero + picked.deltas.dinero),
+            independencia: clampStat(statsBeforeChoice.independencia + picked.deltas.independencia),
+            amor: clampStat(statsBeforeChoice.amor + picked.deltas.amor),
+            cordura: clampStat(statsBeforeChoice.cordura + picked.deltas.cordura)
+        };
+
+        chosenOptionForStep = letter;
+        updateStatsUI(picked.deltas);
+        renderOptionImpacts();
+
+        const btnA = document.getElementById("btn-opt-A");
+        const btnB = document.getElementById("btn-opt-B");
+        btnA.className = letter === "A" ? "option-btn chosen" : "option-btn dimmed";
+        btnB.className = letter === "B" ? "option-btn chosen" : "option-btn dimmed";
+
+        document.getElementById("argument-text").innerHTML = letter === "A" ? step.argA : step.argB;
+        document.getElementById("next-wrap").classList.add("show");
+    }
+
+    function goNextStep() {
+        if (!chosenOptionForStep) return;
+        const step = stepsData[currentStepIdx];
+        const picked = chosenOptionForStep === "A" ? step.optA : step.optB;
+
+        decisionHistory[currentStepIdx] = {
+            stepTitle: step.title,
+            letter: chosenOptionForStep,
+            text: picked.text
+        };
+
+        if (currentStepIdx < stepsData.length - 1) {
+            currentStepIdx++;
+            renderStep();
+        } else {
+            showEnding();
+        }
+    }
+
+    function showEnding() {
+        document.getElementById("game-view").style.display = "none";
+        document.querySelectorAll(".step-dot").forEach(d => {
+            d.className = "step-dot done";
+        });
+        document.getElementById("step-indicator").textContent = "Final";
+        updateStatsUI(null);
+
+        let ending = {};
+        if (stats.cordura <= 20) {
+            ending = {
+                icon: "🤯",
+                kicker: "Final 1 de 4 · Alerta de estrés",
+                title: "«Burnout de lujo»",
+                desc: "Marcos tiene dinero, pero se ha quedado agotado y solo. Vive pendiente del móvil y echa de menos cuando disfrutaba de las cosas simples."
+            };
+        } else if (stats.dinero >= 70 && stats.independencia >= 70) {
+            ending = {
+                icon: "🐺",
+                kicker: "Final 2 de 4 · Éxito y libertad total",
+                title: "«Lobo solitario indie»",
+                desc: "Marcos se ha convertido en una leyenda del sector. Vive solo por elección, viste de negro, tiene un nivel adquisitivo alto y no se arrepiente de nada."
+            };
+        } else if (stats.amor >= 70 && stats.cordura >= 60) {
+            ending = {
+                icon: "🌿",
+                kicker: "Final 3 de 4 · Armonía vital",
+                title: "«Equilibrio perfecto»",
+                desc: "Marcos tiene una pareja sólida, se siente totalmente a gusto con su nueva profesión y ha logrado cambiar de vida sin sufrir ningún desengaño."
+            };
+        } else {
+            ending = {
+                icon: "🏙️",
+                kicker: "Final 4 de 4 · Realismo cotidiano",
+                title: "«Superviviente urbano»",
+                desc: "Con sus más y sus menos, Marcos se ha adaptado a los treinta: pertenece a la clase media creativa, conserva sus aficiones y vive tranquilo el día a día."
+            };
+        }
+
+        document.getElementById("ending-icon").textContent = ending.icon;
+        document.getElementById("ending-kicker").textContent = ending.kicker;
+        document.getElementById("ending-title").textContent = ending.title;
+        document.getElementById("ending-desc").textContent = ending.desc;
+
+        const histList = document.getElementById("history-list");
+        histList.innerHTML = "";
+        decisionHistory.forEach(item => {
+            const li = document.createElement("li");
+            li.innerHTML = `<strong>${item.stepTitle} (Opción ${item.letter}):</strong> ${item.text}`;
+            histList.appendChild(li);
+        });
+
+        document.getElementById("ending-view").classList.add("show");
+    }
+
+    function restartGame() {
+        stats = { dinero: 50, independencia: 50, amor: 50, cordura: 50 };
+        currentStepIdx = 0;
+        decisionHistory = [];
+        renderStep();
+    }
+
+    initTheme();
+    renderStep();
+</script>
+
+</body>
+</html>
